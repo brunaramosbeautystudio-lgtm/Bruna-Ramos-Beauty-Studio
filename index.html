@@ -1,304 +1,656 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Bruna Ramos Beauty Studio — Agendamento</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#c97b84" />
-  <meta name="description" content="Agende seu horário no Bruna Ramos Beauty Studio: cabelo, manicure e pedicure." />
+  <meta name="description" content="Agende seu horário no Bruna Ramos Beauty Studio." />
+  <title>Bruna Ramos Beauty Studio — Agendamento</title>
   <link rel="icon" href="logo-quadrada.png" type="image/png" />
-  <link rel="apple-touch-icon" href="logo-quadrada.png" />
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #faf7f5; --surface: #ffffff; --surface-2: #f4ece8; --ink: #241918;
-      --muted: #6f5d5b; --rose: #c97b84; --rose-dark: #9e545d; --gold: #b88b4a;
-      --gold-soft: #f6efe2; --border: #eadcd6; --ok: #2e7d5b; --warn: #b4691e;
-      --danger: #b83b4a; --shadow: 0 10px 28px rgba(36, 25, 24, 0.08); --radius: 18px;
+      --bg: #faf7f5;
+      --surface: #fff;
+      --surface-2: #f4ece8;
+      --ink: #241918;
+      --muted: #6f5d5b;
+      --rose: #c97b84;
+      --rose-dark: #9e545d;
+      --gold: #b88b4a;
+      --gold-soft: #f6efe2;
+      --border: #eadcd6;
+      --ok: #2e7d5b;
+      --danger: #b83b4a;
+      --shadow: 0 10px 28px rgba(36, 25, 24, .08);
+      --radius: 18px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: radial-gradient(circle at top, #f3e4df 0%, var(--bg) 48%); color: var(--ink); min-height: 100vh; }
-    .app-shell { max-width: 460px; margin: 0 auto; min-height: 100vh; background: var(--bg); box-shadow: 0 0 0 1px var(--border), var(--shadow); position: relative; padding-bottom: 84px; }
-    header.topbar { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(12px); background: rgba(250, 247, 245, 0.92); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: radial-gradient(circle at top, #f3e4df 0, var(--bg) 48%);
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(184, 139, 74, .55);
+      outline-offset: 2px;
+    }
+    .app-shell {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding-bottom: 92px;
+      background: var(--bg);
+      box-shadow: 0 0 0 1px var(--border), var(--shadow);
+      position: relative;
+    }
+    .topbar {
+      position: sticky;
+      z-index: 10;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(250, 247, 245, .94);
+      backdrop-filter: blur(12px);
+    }
     .brand-mini { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .avatar-br { width: 40px; height: 40px; border-radius: 50%; background: #0d0c0c; border: 1.5px solid var(--gold); display: grid; place-items: center; overflow: hidden; flex-shrink: 0; }
-    .avatar-br img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .avatar-br .fallback { font-family: 'Cormorant Garamond', serif; font-weight: 700; color: #e6c37a; font-size: 16px; }
-    .brand-title { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 700; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .pill-btn { border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    main { padding: 14px 16px 20px; }
-    .screen { display: none; animation: fadeIn 0.2s ease; }
-    .screen.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-    .banner-card { position: relative; border-radius: var(--radius); overflow: hidden; background: #0d0c0c; border: 1px solid rgba(184, 139, 74, 0.45
+    .avatar {
+      position: relative;
+      display: grid;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      place-items: center;
+      overflow: hidden;
+      border: 1.5px solid var(--gold);
+      border-radius: 50%;
+      background: #0d0c0c;
+      color: var(--gold);
+      font-family: "Cormorant Garamond", serif;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-name { overflow: hidden; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .brand-subtitle { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .quiet-button, .icon-button {
+      display: inline-grid;
+      min-width: 40px;
+      min-height: 40px;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    main { padding: 18px 16px 28px; }
+    .hero {
+      position: relative;
+      display: flex;
+      min-height: 190px;
+      align-items: flex-end;
+      overflow: hidden;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: linear-gradient(135deg, #f2dcd6, #f9eee8 56%, #e9c9c3);
+      box-shadow: var(--shadow);
+    }
+    .hero-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .hero-image::after { content: ""; }
+    .hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(250,247,245,.94), rgba(250,247,245,.58) 62%, rgba(250,247,245,.08)); }
+    .hero-copy { position: relative; z-index: 1; max-width: 285px; }
+    .eyebrow { color: var(--rose-dark); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    .hero h1, .page-title {
+      margin: 7px 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 34px;
+      line-height: 1;
+    }
+    .hero p { max-width: 250px; margin: 8px 0 0; color: #55413e; font-size: 12px; line-height: 1.6; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 10px; margin: 25px 0 13px; }
+    .section-head h2, .section-title { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 27px; }
+    .section-head p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .text-button { padding: 6px 0; border: 0; background: none; color: var(--rose-dark); font-size: 11px; font-weight: 700; }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding: 1px 0 12px; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      padding: 9px 13px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .chip.active { border-color: var(--rose); background: var(--rose); color: #fff; }
+    .service-list, .booking-list { display: grid; gap: 11px; }
+    .service-card, .booking-card, .panel-card, .empty-card {
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 4px 15px rgba(36,25,24,.035);
+    }
+    .service-top, .booking-top, .row-between { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .service-card h3, .booking-card h3 { margin: 0 0 5px; font-size: 14px; }
+    .service-card p, .booking-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .service-meta { display: flex; align-items: center; gap: 9px; margin-top: 13px; }
+    .price { color: var(--rose-dark); font-size: 15px; font-weight: 700; }
+    .duration { color: var(--muted); font-size: 10px; }
+    .primary, .secondary, .danger-button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 15px;
+      border: 0;
+      border-radius: 13px;
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .primary { background: var(--rose); color: #fff; }
+    .primary:hover { background: var(--rose-dark); }
+    .secondary { border: 1px solid var(--border); background: var(--surface); color: var(--ink); }
+    .danger-button { border: 1px solid #f0ccd0; background: #fff5f6; color: var(--danger); }
+    .small-button { min-height: 35px; padding: 0 11px; }
+    .full { width: 100%; }
+    .location-card { display: flex; align-items: center; gap: 12px; margin-top: 22px; padding: 15px; border-radius: 17px; background: var(--gold-soft); }
+    .location-card .pin { font-size: 22px; }
+    .location-card strong { display: block; font-size: 11px; }
+    .location-card span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .bottom-nav {
+      position: fixed;
+      z-index: 15;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: grid;
+      width: min(480px, 100%);
+      grid-template-columns: repeat(3, 1fr);
+      margin: 0 auto;
+      padding: 8px 12px max(10px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      background: rgba(255,255,255,.96);
+      backdrop-filter: blur(12px);
+    }
+    .nav-button { display: grid; min-height: 48px; place-items: center; gap: 2px; border: 0; background: none; color: var(--muted); font-size: 9px; }
+    .nav-button .nav-icon { font-size: 18px; }
+    .nav-button.active { color: var(--rose-dark); font-weight: 700; }
+    .back-row { margin-bottom: 14px; }
+    .form-grid { display: grid; gap: 12px; margin-top: 15px; }
+    .field { display: grid; gap: 6px; }
+    .field label { color: var(--muted); font-size: 10px; font-weight: 700; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 12px;
+    }
+    .field textarea { min-height: 75px; resize: vertical; }
+    .slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .slot {
+      min-height: 39px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 11px;
+    }
+    .slot.selected { border-color: var(--rose-dark); background: var(--rose-dark); color: #fff; }
+    .slot:disabled { cursor: not-allowed; opacity: .38; text-decoration: line-through; }
+    .helper { margin: 7px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .notice { margin: 12px 0; padding: 12px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface-2); color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .notice.success { border-color: #c5e2d4; background: #f0faf5; color: var(--ok); }
+    .notice.error { border-color: #f0ccd0; background: #fff5f6; color: var(--danger); }
+    .empty-card { padding: 28px 18px; color: var(--muted); text-align: center; font-size: 12px; line-height: 1.6; }
+    .booking-status { display: inline-flex; padding: 5px 8px; border-radius: 999px; background: var(--gold-soft); color: #805e28; font-size: 9px; font-weight: 700; }
+    .booking-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+    .menu-list { display: grid; gap: 9px; margin-top: 18px; }
+    .menu-link { display: flex; align-items: center; justify-content: space-between; padding: 15px; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); color: var(--ink); font-size: 12px; text-decoration: none; }
+    .menu-link span:last-child { color: var(--rose-dark); font-size: 18px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+    .kpi { padding: 13px 10px; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); }
+    .kpi strong { display: block; color: var(--rose-dark); font-family: "Cormorant Garamond", serif; font-size: 24px; }
+    .kpi span { color: var(--muted); font-size: 9px; }
+    .panel-card { margin-top: 12px; }
+    .panel-card h3 { margin: 0 0 8px; font-family: "Cormorant Garamond", serif; font-size: 22px; }
+    .panel-service { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 11px 0; border-top: 1px solid var(--border); }
+    .panel-service strong { display: block; font-size: 11px; }
+    .panel-service small { color: var(--muted); font-size: 9px; }
+    .footer-note { margin-top: 20px; color: var(--muted); font-size: 9px; line-height: 1.6; text-align: center; }
+    @media (min-width: 700px) {
+      .app-shell { margin: 24px auto; min-height: calc(100vh - 48px); border-radius: 24px; overflow: hidden; }
+      .bottom-nav { bottom: 24px; border-right: 1px solid var(--border); border-left: 1px solid var(--border); border-radius: 0 0 24px 24px; }
+    }
+  </style>
+</head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <div class="brand-mini" onclick="go('home')" style="cursor:pointer">
-        <div class="avatar-br">
-          <img src="logo-quadrada.png" alt="Bruna Ramos Beauty Studio" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
-          <span class="fallback" style="display:none">BR</span>
+      <div class="brand-mini">
+        <div class="avatar" aria-label="Logo Bruna Ramos Beauty Studio">
+          <span class="avatar-mark">BR</span>
+          <img src="logo-quadrada.png" alt="" />
         </div>
-        <div style="min-width:0">
-          <div class="brand-title" id="hdrName">Bruna Ramos Beauty Studio</div>
-          <div class="brand-sub" id="hdrSub">Cabeleireira • Manicure • Pedicure</div>
+        <div>
+          <div class="brand-name" id="header-name">Bruna Ramos Beauty Studio</div>
+          <div class="brand-subtitle">Cabeleireira • Manicure • Pedicure</div>
         </div>
       </div>
-      <button class="pill-btn" id="ownerToggleBtn" onclick="toggleOwnerMode()">Painel Dona</button>
+      <button class="quiet-button" type="button" aria-label="Abrir menu" data-view="menu">☰</button>
     </header>
-
-    <main>
-      <section class="screen active" id="screen-home">
-        <div class="banner-card">
-          <img src="logo-banner.png" alt="Banner Bruna Ramos Beauty Studio" onerror="this.src='logo-quadrada.png';this.onerror=function(){this.style.display='none';};" />
-          <div class="banner-overlay">
-            <span class="badge-gold">Atendimento com hora marcada</span>
-            <h1 id="heroTitle">Bruna Ramos Beauty Studio</h1>
-            <p style="margin:5px 0 12px;font-size:13px;color:#f3e8e4" id="heroAddress">Rua Luigi Caruso, 16 - Jd São Noberto</p>
-            <div class="grid-2">
-              <button class="btn btn-rose" onclick="go('services')">Agendar agora</button>
-              <button class="btn btn-soft" onclick="openWhatsAppSalon()">WhatsApp</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" id="lastBookingCard">
-          <div style="display:flex;align-items:center;gap:10px">
-            <div class="avatar-br">
-              <img src="logo-quadrada.png" alt="BR" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
-              <span class="fallback" style="display:none">BR</span>
-            </div>
-            <div style="flex:1">
-              <div style="font-size:11px;color:var(--muted);font-weight:600">ÚLTIMO AGENDAMENTO</div>
-              <div id="lastBookingText" style="font-size:13px;font-weight:700">Nenhum horário marcado ainda</div>
-            </div>
-            <button class="btn btn-soft btn-sm" onclick="go('bookings')">Ver</button>
-          </div>
-        </div>
-
-        <h2>Destaques do Studio</h2>
-        <div id="featuredServices"></div>
-      </section>
-
-      <section class="screen" id="screen-services">
-        <h2>Serviços</h2>
-        <div class="chips" id="categoryChips"></div>
-        <div id="servicesList"></div>
-      </section>
-
-      <section class="screen" id="screen-detail">
-        <button class="pill-btn" onclick="go('services')" style="margin-bottom:10px">← Voltar</button>
-        <div class="card" id="serviceDetailCard"></div>
-        <button class="btn btn-rose" onclick="go('datetime')">Escolher data e horário</button>
-      </section>
-
-      <section class="screen" id="screen-datetime">
-        <button class="pill-btn" onclick="go('detail')" style="margin-bottom:10px">← Voltar</button>
-        <h2>Data e Horário</h2>
-        <div class="card">
-          <label for="bookingDate">Escolha o dia</label>
-          <input type="date" id="bookingDate" onchange="renderSlots()" />
-          <label>Horários disponíveis</label>
-          <div class="grid-3" id="slotsGrid"></div>
-          <div id="waitlistBox" style="display:none;margin-top:12px">
-            <p style="font-size:12px;color:var(--muted);margin:0 0 8px">Sem horários livres neste dia. Entre na lista de espera pelo WhatsApp:</p>
-            <button class="btn btn-soft" onclick="joinWaitlistWhatsApp()">Entrar na lista de espera</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <label for="clientName">Seu nome</label>
-          <input type="text" id="clientName" placeholder="Ex.: Camila Souza" />
-          <label for="clientPhone">Seu WhatsApp</label>
-          <input type="tel" id="clientPhone" placeholder="Ex.: 11999998888" />
-          <label for="clientNotes">Observações (opcional)</label>
-          <textarea id="clientNotes" rows="2" placeholder="Ex.: preferência de esmalte, tom da tintura..."></textarea>
-          <div style="margin-top:12px">
-            <button class="btn btn-primary" onclick="confirmBooking()">Confirmar agendamento</button>
-          </div>
-        </div>
-      </section>
-      <section class="screen" id="screen-bookings">
-        <h2>Meus Agendamentos</h2>
-        <div id="bookingsList"></div>
-      </section>
-
-      <section class="screen" id="screen-menu">
-        <div class="card" style="display:flex;align-items:center;gap:12px">
-          <div class="avatar-br" style="width:56px;height:56px">
-            <img src="logo-quadrada.png" alt="Bruna Ramos" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
-            <span class="fallback" style="display:none">BR</span>
-          </div>
-          <div>
-            <h3 id="menuSalonName" style="font-size:21px">Bruna Ramos Beauty Studio</h3>
-            <div style="font-size:12px;color:var(--muted)" id="menuInsta">@brunaramoscabeleireira</div>
-            <div style="font-size:12px;color:var(--muted)" id="menuAddress">Rua Luigi Caruso, 16 - Jd São Noberto</div>
-          </div>
-        </div>
-        <div class="card">
-          <button class="btn btn-soft" onclick="openWhatsAppSalon()" style="margin-bottom:8px">Falar no WhatsApp</button>
-          <button class="btn btn-primary" onclick="toggleOwnerMode()">Abrir Painel da Dona</button>
-        </div>
-      </section>
-
-      <section class="screen" id="screen-owner">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-          <h2 style="margin:0">Painel da Dona</h2>
-          <button class="pill-btn" onclick="go('home')">Sair</button>
-        </div>
-        <div class="grid-2" style="margin-bottom:12px">
-          <div class="kpi"><strong id="kpiTotal">0</strong><span>Agendamentos</span></div>
-          <div class="kpi"><strong id="kpiRevenue">R$ 0</strong><span>Estimativa confirmada</span></div>
-        </div>
-        <div class="card">
-          <h3 style="font-size:19px;margin-bottom:6px">Dados do Studio</h3>
-          <label>Nome</label><input id="cfgName" />
-          <label>WhatsApp (DDI + DDD + número)</label><input id="cfgWhatsapp" />
-          <label>Instagram</label><input id="cfgInsta" />
-          <label>Endereço</label><input id="cfgAddress" />
-          <div style="margin-top:10px"><button class="btn btn-rose" onclick="saveConfig()">Salvar configurações</button></div>
-        </div>
-        <div class="card">
-          <h3 style="font-size:19px;margin-bottom:6px">Novo serviço</h3>
-          <label>Nome</label><input id="newSvcName" placeholder="Ex.: Escova Modelada" />
-          <div class="grid-2">
-            <div><label>Categoria</label><select id="newSvcCat"><option value="Cabelo">Cabelo</option><option value="Pedicure / Unhas">Pedicure / Unhas</option><option value="Combos">Combos</option></select></div>
-            <div><label>Preço (R$)</label><input type="number" id="newSvcPrice" placeholder="75" /></div>
-          </div>
-          <label>Duração (min)</label><input type="number" id="newSvcDur" value="60" />
-          <div style="margin-top:10px"><button class="btn btn-primary" onclick="addService()">Adicionar serviço</button></div>
-        </div>
-        <div class="card">
-          <h3 style="font-size:19px;margin-bottom:8px">Agenda do Studio</h3>
-          <div id="ownerBookingsList"></div>
-        </div>
-      </section>
-    </main>
-
-    <nav class="bottom-nav">
-      <button class="nav-btn active" data-nav="home" onclick="go('home')"><span>Início</span></button>
-      <button class="nav-btn" data-nav="bookings" onclick="go('bookings')"><span>Agendamentos</span></button>
-      <button class="nav-btn" data-nav="menu" onclick="go('menu')"><span>Menu</span></button>
+    <main id="app" aria-live="polite"></main>
+    <nav class="bottom-nav" aria-label="Navegação principal">
+      <button class="nav-button active" type="button" data-view="home"><span class="nav-icon">⌂</span>Início</button>
+      <button class="nav-button" type="button" data-view="bookings"><span class="nav-icon">▣</span>Agendamentos</button>
+      <button class="nav-button" type="button" data-view="menu"><span class="nav-icon">☰</span>Menu</button>
     </nav>
-    <div class="toast" id="toast"></div>
   </div>
   <script>
-    const SALON_DEFAULTS = {
-      name: 'Bruna Ramos Beauty Studio', subtitle: 'Cabeleireira • Manicure • Pedicure',
-      whatsapp: '5511964972025', instagram: '@brunaramoscabeleireira',
-      address: 'Rua Luigi Caruso, 16 - Jd São Noberto',
-      hours: ['09:00', '10:30', '12:00', '14:00', '15:30', '17:00', '18:30']
+    "use strict";
+    const STORAGE = {
+      config: "br_studio_cfg_v1",
+      services: "br_studio_svc_v1",
+      bookings: "br_studio_bkg_v1"
+    };
+    const DEFAULT_CONFIG = {
+      name: "Bruna Ramos Beauty Studio",
+      subtitle: "Cabeleireira • Manicure • Pedicure",
+      whatsapp: "5511964972025",
+      instagram: "@brunaramoscabeleireira",
+      address: "Rua Luigi Caruso, 16 - Jd São Noberto",
+      openingTime: "09:00",
+      closingTime: "18:00"
     };
     const DEFAULT_SERVICES = [
-      { id: 's1', cat: 'Cabelo', name: 'Corte + Escova VIP', desc: 'Finalização com brilho e proteção térmica.', price: 95, dur: 60 },
-      { id: 's2', cat: 'Cabelo', name: 'Cronograma & Hidratação', desc: 'Reposição de nutrientes e maciez intensa.', price: 110, dur: 75 },
-      { id: 's3', cat: 'Cabelo', name: 'Coloração / Retoque de Raiz', desc: 'Cobertura uniforme com tratamento pós-química.', price: 160, dur: 120 },
-      { id: 's4', cat: 'Pedicure / Unhas', name: 'Pedicure Simples', desc: 'Cutilagem, lixamento e esmaltação tradicional.', price: 45, dur: 50 },
-      { id: 's5', cat: 'Pedicure / Unhas', name: 'Spa dos Pés + Esmaltação', desc: 'Esfoliação, hidratação profunda e acabamento.', price: 70, dur: 75 },
-      { id: 's6', cat: 'Combos', name: 'Escova + Pedicure', desc: 'Pacote prático para o fim de semana.', price: 125, dur: 110 }
+      { id: "corte-escova", name: "Corte + escova", category: "Cabelo", price: 90, duration: 90, description: "Corte personalizado e finalização com escova." },
+      { id: "coloracao", name: "Coloração", category: "Cabelo", price: 180, duration: 150, description: "Cor e brilho com atendimento personalizado." },
+      { id: "manicure", name: "Manicure", category: "Pedicure / Unhas", price: 40, duration: 60, description: "Cuidado completo para suas unhas." },
+      { id: "pedicure", name: "Pedicure", category: "Pedicure / Unhas", price: 45, duration: 60, description: "Um momento de cuidado para os seus pés." },
+      { id: "combo-beleza", name: "Combo beleza", category: "Combos", price: 115, duration: 150, description: "Manicure e pedicure para sair renovada." }
     ];
-    const STORAGE_KEYS = { cfg: 'br_studio_cfg_v1', svc: 'br_studio_svc_v1', bkg: 'br_studio_bkg_v1' };
-    let state = {
-      cfg: loadJSON(STORAGE_KEYS.cfg, SALON_DEFAULTS), services: loadJSON(STORAGE_KEYS.svc, DEFAULT_SERVICES),
-      bookings: loadJSON(STORAGE_KEYS.bkg, []), selectedCategory: 'Todos', selectedServiceId: null,
-      selectedDate: todayISO(), selectedSlot: null
-    };
-    function loadJSON(k, f) { try { const r = localStorage.getItem(k); return r ? { ...f, ...JSON.parse(r) } : structuredClone(f); } catch { return structuredClone(f); } }
-    function saveAll() { localStorage.setItem(STORAGE_KEYS.cfg, JSON.stringify(state.cfg)); localStorage.setItem(STORAGE_KEYS.svc, JSON.stringify(state.services)); localStorage.setItem(STORAGE_KEYS.bkg, JSON.stringify(state.bookings)); }
-    function todayISO() { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
-    function toast(m) { const el = document.getElementById('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(window.__t); window.__t = setTimeout(() => el.classList.remove('show'), 2400); }
-    function go(s) {
-      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
-      document.getElementById('screen-' + s).classList.add('active');
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === s));
-      if (s === 'services') renderServices(); if (s === 'detail') renderDetail();
-      if (s === 'datetime') { document.getElementById('bookingDate').value = state.selectedDate || todayISO(); renderSlots(); }
-      if (s === 'bookings') renderBookings(); if (s === 'owner') renderOwner();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    const app = document.getElementById("app");
+    const state = { view: "home", filter: "Todos", serviceId: null, editBookingId: null, selectedDate: null, selectedSlot: null, editServiceId: null, notice: "" };
+    let config = loadValue(STORAGE.config, DEFAULT_CONFIG);
+    let services = loadValue(STORAGE.services, DEFAULT_SERVICES);
+    let bookings = loadValue(STORAGE.bookings, []);
+
+    function loadValue(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw === null) {
+          localStorage.setItem(key, JSON.stringify(fallback));
+          return structuredClone(fallback);
+        }
+        const value = JSON.parse(raw);
+        if (key === STORAGE.services && !Array.isArray(value)) throw new Error("A lista de serviços salva não é válida.");
+        if (key === STORAGE.bookings && !Array.isArray(value)) throw new Error("A lista de agendamentos salva não é válida.");
+        if (key === STORAGE.config && (!value || typeof value !== "object" || Array.isArray(value))) throw new Error("Os dados do studio salvos não são válidos.");
+        return value;
+      } catch (error) {
+        console.error(`Não foi possível carregar ${key}.`, error);
+        setTimeout(() => alert(`Não foi possível ler os dados salvos (${key}). Verifique o armazenamento do navegador. Os valores padrão serão usados nesta sessão.`), 0);
+        return structuredClone(fallback);
+      }
     }
-    function toggleOwnerMode() { go(document.getElementById('screen-owner').classList.contains('active') ? 'home' : 'owner'); }
-    function syncBranding() {
-      document.title = `${state.cfg.name} — Agendamento`;
-      ['hdrName','heroTitle','menuSalonName'].forEach(id => document.getElementById(id).textContent = state.cfg.name);
-      document.getElementById('hdrSub').textContent = state.cfg.subtitle || 'Cabeleireira • Manicure • Pedicure';
-      ['heroAddress','menuAddress'].forEach(id => document.getElementById(id).textContent = state.cfg.address);
-      document.getElementById('menuInsta').textContent = state.cfg.instagram;
+    function saveValue(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch (error) {
+        console.error(`Não foi possível salvar ${key}.`, error);
+        alert(`Não foi possível salvar os dados (${key}). Verifique o espaço disponível e as permissões do navegador.`);
+        return false;
+      }
     }
-    function svcCardHTML(svc) {
-      return `<div class="service-item" onclick="selectService('${svc.id}')"><div class="avatar-br"><img src="logo-quadrada.png" alt="BR" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" /><span class="fallback" style="display:none">BR</span></div><div class="service-meta"><div class="service-title">${svc.name}</div><div class="service-desc">${svc.cat} • ${svc.dur} min</div><div class="service-foot"><span class="price">R$ ${svc.price}</span><span>Agendar →</span></div></div></div>`;
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
     }
-    function renderHome() {
-      syncBranding();
-      const last = state.bookings[0];
-      document.getElementById('lastBookingText').textContent = last ? `${last.serviceName} • ${last.date} às ${last.time}` : 'Nenhum horário marcado ainda';
-      document.getElementById('featuredServices').innerHTML = state.services.slice(0, 3).map(svcCardHTML).join('');
+    function money(value) {
+      return Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
-    function renderServices() {
-      const cats = ['Todos', 'Cabelo', 'Pedicure / Unhas', 'Combos'];
-      document.getElementById('categoryChips').innerHTML = cats.map(c => `<button class="chip ${state.selectedCategory === c ? 'active' : ''}" onclick="state.selectedCategory='${c}';renderServices();">${c}</button>`).join('');
-      const list = state.selectedCategory === 'Todos' ? state.services : state.services.filter(s => s.cat === state.selectedCategory);
-      document.getElementById('servicesList').innerHTML = list.map(svcCardHTML).join('') || '<div class="card">Nenhum serviço nesta categoria.</div>';
+    function localDateString(date = new Date()) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
     }
-    function selectService(id) { state.selectedServiceId = id; state.selectedSlot = null; go('detail'); }
-    function renderDetail() {
-      const svc = state.services.find(s => s.id === state.selectedServiceId) || state.services[0];
-      state.selectedServiceId = svc.id;
-      document.getElementById('serviceDetailCard').innerHTML = `<span class="badge-gold" style="color:var(--rose-dark);border-color:var(--border);background:var(--surface-2)">${svc.cat}</span><h2 style="margin-top:6px">${svc.name}</h2><p style="color:var(--muted);font-size:14px;margin:6px 0 12px">${svc.desc}</p><div style="display:flex;justify-content:space-between;font-weight:700"><span>Duração: ${svc.dur} min</span><span class="price" style="font-size:18px">R$ ${svc.price}</span></div>`;
+    function formatDate(date) {
+      if (!date) return "";
+      return new Date(`${date}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
     }
-    function renderSlots() {
-      const date = document.getElementById('bookingDate').value || todayISO(); state.selectedDate = date;
-      const taken = new Set(state.bookings.filter(b => b.date === date && b.status !== 'cancelado').map(b => b.time));
-      let free = 0;
-      document.getElementById('slotsGrid').innerHTML = state.cfg.hours.map(h => {
-        const bk = taken.has(h); if (!bk) free++;
-        return `<button type="button" class="slot-btn ${bk ? 'booked' : ''} ${state.selectedSlot === h && !bk ? 'selected' : ''}" ${bk ? 'disabled' : `onclick="state.selectedSlot='${h}';renderSlots();"`}>${h}</button>`;
-      }).join('');
-      document.getElementById('waitlistBox').style.display = free === 0 ? 'block' : 'none';
+    function serviceById(id) { return services.find(service => service.id === id); }
+    function messageLink(message) {
+      return `https://wa.me/${encodeURIComponent(config.whatsapp.replace(/\D/g, ""))}?text=${encodeURIComponent(message)}`;
     }
-    function confirmBooking() {
-      const svc = state.services.find(s => s.id === state.selectedServiceId) || state.services[0];
-      const name = document.getElementById('clientName').value.trim(), phone = document.getElementById('clientPhone').value.trim(), notes = document.getElementById('clientNotes').value.trim();
-      if (!state.selectedSlot) return toast('Escolha um horário');
-      if (!name || !phone) return toast('Preencha nome e WhatsApp');
-      const bk = { id: 'bk_' + Date.now(), serviceId: svc.id, serviceName: svc.name, price: svc.price, date: state.selectedDate, time: state.selectedSlot, clientName: name, clientPhone: phone, notes, status: 'confirmado' };
-      state.bookings.unshift(bk); saveAll(); renderHome(); toast('Agendamento confirmado!');
-      window.open(`https://wa.me/${state.cfg.whatsapp}?text=${encodeURIComponent(`Olá Bruna! Agendamento em *${state.cfg.name}*:\n• ${bk.serviceName} (R$ ${bk.price})\n• ${bk.date} às ${bk.time}\n• ${bk.clientName} (${bk.clientPhone})`)}`, '_blank');
-      go('bookings');
+    function setView(view) {
+      state.view = view;
+      state.notice = "";
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    function renderBookings() {
-      const el = document.getElementById('bookingsList');
-      el.innerHTML = state.bookings.length ? state.bookings.map(b => `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><strong>${b.serviceName}</strong><span class="status-pill st-${b.status}">${b.status.toUpperCase()}</span></div><div style="font-size:13px;color:var(--muted)">${b.date} às ${b.time} • R$ ${b.price}</div><div style="font-size:12px;color:var(--muted)">${b.clientName} • ${b.clientPhone}</div>${b.status !== 'cancelado' ? `<div class="grid-2" style="margin-top:10px"><button class="btn btn-soft btn-sm" onclick="rescheduleBooking('${b.id}')">Reagendar</button><button class="btn btn-soft btn-sm" onclick="cancelBooking('${b.id}')">Cancelar</button></div>` : ''}</div>`).join('') : '<div class="card">Você ainda não tem agendamentos.</div>';
+    function serviceCard(service) {
+      return `<article class="service-card">
+        <div class="service-top"><div><h3>${escapeHtml(service.name)}</h3><p>${escapeHtml(service.description)}</p></div><span class="booking-status">${escapeHtml(service.category)}</span></div>
+        <div class="service-meta"><span class="price">${money(service.price)}</span><span class="duration">${Number(service.duration)} min</span><button class="primary small-button" type="button" data-book-service="${escapeHtml(service.id)}">Agendar</button></div>
+      </article>`;
     }
-    function cancelBooking(id) { const b = state.bookings.find(x => x.id === id); if (!b) return; b.status = 'cancelado'; saveAll(); renderBookings(); renderHome(); toast('Agendamento cancelado'); }
-    function rescheduleBooking(id) { const b = state.bookings.find(x => x.id === id); if (!b) return; const h = prompt('Novo horário (ex.: 15:30):', b.time); if (!h) return; b.time = h.trim(); b.status = 'reagendado'; saveAll(); renderBookings(); renderHome(); toast('Horário atualizado'); }
-    function joinWaitlistWhatsApp() { const svc = state.services.find(s => s.id === state.selectedServiceId) || state.services[0]; window.open(`https://wa.me/${state.cfg.whatsapp}?text=${encodeURIComponent(`Olá Bruna! Lista de espera do *${state.cfg.name}* para *${svc.name}* em ${state.selectedDate}.`)}`, '_blank'); }
-    function openWhatsAppSalon() { window.open(`https://wa.me/${state.cfg.whatsapp}?text=${encodeURIComponent(`Olá Bruna! Vim pelo app do *${state.cfg.name}*.`)}`, '_blank'); }
-    function renderOwner() {
-      ['Name','Whatsapp','Insta','Address'].forEach(k => document.getElementById('cfg' + k).value = state.cfg[k.toLowerCase()]);
-      const conf = state.bookings.filter(b => b.status !== 'cancelado');
-      document.getElementById('kpiTotal').textContent = state.bookings.length;
-      document.getElementById('kpiRevenue').textContent = `R$ ${conf.reduce((a, b) => a + Number(b.price || 0), 0)}`;
-      document.getElementById('ownerBookingsList').innerHTML = state.bookings.length ? state.bookings.map(b => `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-size:13px;font-weight:700">${b.clientName} — ${b.serviceName}</div><div style="font-size:12px;color:var(--muted)">${b.date} às ${b.time} • ${b.status}</div></div>${b.status !== 'cancelado' ? `<button class="btn btn-soft btn-sm" onclick="cancelBooking('${b.id}');renderOwner();">Cancelar</button>` : ''}</div>`).join('') : '<div style="font-size:13px;color:var(--muted)">Sem agendamentos ainda.</div>';
+    function homeView() {
+      const visibleServices = services.filter(service => state.filter === "Todos" || service.category === state.filter);
+      const banner = `<img class="hero-image" src="logo-banner.png" alt="" data-banner />`;
+      return `<section class="hero">${banner}<div class="hero-shade"></div><div class="hero-copy">
+        <div class="eyebrow">Seu momento de cuidado</div><h1>${escapeHtml(config.name)}</h1>
+        <p>Beleza, carinho e autoestima em cada detalhe. Escolha seu serviço e reserve seu horário.</p>
+      </div></section>
+      <div class="section-head"><div><h2>Nossos serviços</h2><p>Encontre seu próximo momento especial</p></div></div>
+      <div class="filters" role="group" aria-label="Filtrar serviços">
+        ${["Todos", "Cabelo", "Pedicure / Unhas", "Combos"].map(category => `<button class="chip ${state.filter === category ? "active" : ""}" type="button" data-filter="${escapeHtml(category)}">${escapeHtml(category)}</button>`).join("")}
+      </div>
+      <section class="service-list">${visibleServices.length ? visibleServices.map(serviceCard).join("") : `<div class="empty-card">Nenhum serviço nesta categoria no momento.</div>`}</section>
+      <section class="location-card"><span class="pin">⌖</span><div><strong>Estamos esperando por você</strong><span>${escapeHtml(config.address)}</span></div></section>
+      <p class="footer-note">Siga <a href="https://instagram.com/${encodeURIComponent(config.instagram.replace(/^@/, ""))}" target="_blank" rel="noopener noreferrer">${escapeHtml(config.instagram)}</a> · <a href="${messageLink("Olá! Gostaria de saber mais sobre os serviços.")}" target="_blank" rel="noopener noreferrer">Fale pelo WhatsApp</a></p>`;
     }
-    function saveConfig() {
-      state.cfg.name = document.getElementById('cfgName').value.trim() || SALON_DEFAULTS.name;
-      state.cfg.whatsapp = document.getElementById('cfgWhatsapp').value.replace(/\D/g, '') || SALON_DEFAULTS.whatsapp;
-      state.cfg.instagram = document.getElementById('cfgInsta').value.trim() || SALON_DEFAULTS.instagram;
-      state.cfg.address = document.getElementById('cfgAddress').value.trim() || SALON_DEFAULTS.address;
-      saveAll(); renderHome(); toast('Configurações salvas!');
+    function detailView() {
+      const service = serviceById(state.serviceId);
+      if (!service) return homeView();
+      return `<button class="text-button back-row" type="button" data-view="home">← Voltar aos serviços</button>
+        <div class="eyebrow">${escapeHtml(service.category)}</div><h1 class="page-title">${escapeHtml(service.name)}</h1>
+        <p class="helper">${escapeHtml(service.description)}</p>
+        <div class="panel-card"><div class="row-between"><span>Investimento</span><strong class="price">${money(service.price)}</strong></div><p class="helper">Duração aproximada: ${Number(service.duration)} minutos.</p></div>
+        <button class="primary full" type="button" data-start-booking="${escapeHtml(service.id)}">Escolher data e horário</button>`;
     }
-    function addService() {
-      const name = document.getElementById('newSvcName').value.trim(), cat = document.getElementById('newSvcCat').value, price = Number(document.getElementById('newSvcPrice').value), dur = Number(document.getElementById('newSvcDur').value) || 60;
-      if (!name || !price) return toast('Informe nome e preço');
-      state.services.unshift({ id: 's_' + Date.now(), cat, name, desc: 'Serviço adicionado no painel do studio.', price, dur });
-      saveAll(); renderHome(); document.getElementById('newSvcName').value = ''; document.getElementById('newSvcPrice').value = ''; toast('Serviço adicionado!');
+    function timeToMinutes(time) {
+      const [hours, minutes] = time.split(":").map(Number);
+      return hours * 60 + minutes;
     }
-    if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {})); }
-    renderHome();
+    function availableSlots(service, date, editingId = null) {
+      if (!date) return [];
+      const weekday = new Date(`${date}T12:00:00`).getDay();
+      if (weekday === 0) return [];
+      const start = timeToMinutes(config.openingTime);
+      const close = timeToMinutes(config.closingTime);
+      const result = [];
+      for (let minutes = start; minutes + Number(service.duration) <= close; minutes += 30) {
+        const time = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+        const requestedEnd = minutes + Number(service.duration);
+        const conflict = bookings.some(booking => {
+          if (booking.id === editingId || booking.status === "cancelled" || booking.date !== date) return false;
+          const bookedStart = timeToMinutes(booking.time);
+          const bookedEnd = bookedStart + Number(booking.duration);
+          return minutes < bookedEnd && requestedEnd > bookedStart;
+        });
+        const inPast = date === localDateString() && minutes <= new Date().getHours() * 60 + new Date().getMinutes();
+        if (!conflict && !inPast) result.push(time);
+      }
+      return result;
+    }
+    function bookingView() {
+      const editing = bookings.find(booking => booking.id === state.editBookingId);
+      const service = editing ? serviceById(editing.serviceId) : serviceById(state.serviceId);
+      if (!service) return bookingsView();
+      const dateValue = state.selectedDate || editing?.date || localDateString();
+      const slots = availableSlots(service, dateValue, editing?.id);
+      const selected = state.selectedSlot && slots.includes(state.selectedSlot) ? state.selectedSlot : (editing?.time && slots.includes(editing.time) ? editing.time : "");
+      return `<button class="text-button back-row" type="button" data-view="${editing ? "bookings" : "detail"}">← Voltar</button>
+        <div class="eyebrow">${editing ? "Alterar horário" : "Novo agendamento"}</div>
+        <h1 class="page-title">${editing ? "Reagendar" : escapeHtml(service.name)}</h1>
+        <div class="notice">${escapeHtml(service.name)} · ${money(service.price)} · ${Number(service.duration)} minutos</div>
+        <form id="booking-form" class="form-grid">
+          <div class="field"><label for="customer-name">Seu nome</label><input id="customer-name" name="name" autocomplete="name" required maxlength="80" value="${escapeHtml(editing?.name || "")}" /></div>
+          <div class="field"><label for="customer-phone">WhatsApp para contato</label><input id="customer-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" placeholder="(11) 99999-9999" value="${escapeHtml(editing?.phone || "")}" /></div>
+          <div class="field"><label for="booking-date">Data (segunda a sábado)</label><input id="booking-date" name="date" type="date" min="${localDateString()}" required value="${escapeHtml(dateValue)}" /></div>
+          <div><div class="row-between"><strong style="font-size:12px">Horários disponíveis</strong><span class="duration">${escapeHtml(config.openingTime)}–${escapeHtml(config.closingTime)}</span></div>
+            <div class="slot-grid" id="slot-grid">${slots.map(slot => `<button type="button" class="slot ${slot === selected ? "selected" : ""}" data-slot="${slot}" aria-pressed="${slot === selected}">${slot}</button>`).join("") || `<p class="helper">Não há horários disponíveis nesta data.</p>`}</div>
+          </div>
+          <input type="hidden" name="time" value="${escapeHtml(selected)}" />
+          <button class="primary full" type="submit" ${selected ? "" : "disabled"}>${editing ? "Salvar novo horário" : "Confirmar pelo WhatsApp"}</button>
+          ${!slots.length ? `<a class="secondary full" href="${messageLink(`Olá! Gostaria de entrar na lista de espera para ${service.name} em ${formatDate(dateValue)}.`)}" target="_blank" rel="noopener noreferrer">Entrar na lista de espera</a>` : ""}
+          <p class="helper">O pedido será registrado neste dispositivo. A confirmação final do horário é feita pelo WhatsApp.</p>
+        </form>`;
+    }
+    function bookingsView() {
+      const upcoming = bookings.filter(booking => booking.status !== "cancelled").sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+      const cards = upcoming.map(booking => {
+        const service = serviceById(booking.serviceId);
+        return `<article class="booking-card"><div class="booking-top"><div><h3>${escapeHtml(service?.name || "Serviço indisponível")}</h3><p>${escapeHtml(booking.name)} · ${escapeHtml(booking.phone)}</p></div><span class="booking-status">${booking.status === "confirmed" ? "Solicitado" : "Agendado"}</span></div>
+          <p style="margin-top:9px">${escapeHtml(formatDate(booking.date))} às ${escapeHtml(booking.time)} · ${money(booking.price)}</p>
+          <div class="booking-actions"><button class="secondary small-button" type="button" data-reschedule="${escapeHtml(booking.id)}">Reagendar</button><button class="danger-button small-button" type="button" data-cancel="${escapeHtml(booking.id)}">Cancelar</button></div>
+        </article>`;
+      }).join("");
+      const cancelled = bookings.filter(booking => booking.status === "cancelled");
+      return `<div class="eyebrow">Sua agenda</div><h1 class="page-title">Meus agendamentos</h1>
+        <p class="helper">Os agendamentos ficam salvos neste navegador.</p>
+        <section class="booking-list" style="margin-top:15px">${cards || `<div class="empty-card">Você ainda não tem agendamentos ativos.<br />Escolha um serviço para reservar seu horário.</div>`}</section>
+        ${cancelled.length ? `<p class="helper" style="margin-top:18px">${cancelled.length} agendamento(s) cancelado(s) oculto(s).</p>` : ""}`;
+    }
+    function menuView() {
+      return `<div class="eyebrow">Bruna Ramos Beauty Studio</div><h1 class="page-title">Menu</h1>
+        <div class="menu-list">
+          <button class="menu-link" type="button" data-view="home"><span>Ver serviços e agendar</span><span>›</span></button>
+          <button class="menu-link" type="button" data-view="bookings"><span>Meus agendamentos</span><span>›</span></button>
+          <a class="menu-link" href="${messageLink("Olá! Gostaria de falar com o Bruna Ramos Beauty Studio.")}" target="_blank" rel="noopener noreferrer"><span>Falar pelo WhatsApp</span><span>›</span></a>
+          <a class="menu-link" href="https://instagram.com/${encodeURIComponent(config.instagram.replace(/^@/, ""))}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(config.instagram)}</span><span>›</span></a>
+          <button class="menu-link" type="button" data-view="owner"><span>Painel da Dona</span><span>›</span></button>
+        </div>
+        <section class="location-card"><span class="pin">⌖</span><div><strong>Endereço</strong><span>${escapeHtml(config.address)}</span></div></section>
+        <p class="footer-note">Dados guardados localmente neste dispositivo. Para sincronizar reservas entre clientes e dispositivos, será necessário conectar um serviço de backend.</p>`;
+    }
+    function ownerView() {
+      const today = localDateString();
+      const active = bookings.filter(booking => booking.status !== "cancelled");
+      const todayCount = active.filter(booking => booking.date === today).length;
+      const futureCount = active.filter(booking => booking.date >= today).length;
+      return `<button class="text-button back-row" type="button" data-view="menu">← Voltar ao menu</button>
+        <div class="eyebrow">Área administrativa local</div><h1 class="page-title">Painel da Dona</h1>
+        <div class="notice">Este painel não tem senha e os dados ficam somente neste navegador. Não use para guardar informações sensíveis.</div>
+        <div class="kpi-grid"><div class="kpi"><strong>${active.length}</strong><span>agendamentos ativos</span></div><div class="kpi"><strong>${todayCount}</strong><span>para hoje</span></div><div class="kpi"><strong>${futureCount}</strong><span>próximos</span></div></div>
+        <section class="panel-card"><h3>Dados do studio</h3><form id="config-form" class="form-grid">
+          <div class="field"><label for="cfg-name">Nome</label><input id="cfg-name" name="name" required value="${escapeHtml(config.name)}" /></div>
+          <div class="field"><label for="cfg-subtitle">Subtítulo</label><input id="cfg-subtitle" name="subtitle" value="${escapeHtml(config.subtitle)}" /></div>
+          <div class="field"><label for="cfg-whatsapp">WhatsApp (com código do país)</label><input id="cfg-whatsapp" name="whatsapp" inputmode="tel" required value="${escapeHtml(config.whatsapp)}" /></div>
+          <div class="field"><label for="cfg-instagram">Instagram</label><input id="cfg-instagram" name="instagram" value="${escapeHtml(config.instagram)}" /></div>
+          <div class="field"><label for="cfg-address">Endereço</label><input id="cfg-address" name="address" value="${escapeHtml(config.address)}" /></div>
+          <div class="row-between"><div class="field" style="flex:1"><label for="cfg-open">Abre</label><input id="cfg-open" name="openingTime" type="time" required value="${escapeHtml(config.openingTime)}" /></div><div class="field" style="flex:1"><label for="cfg-close">Fecha</label><input id="cfg-close" name="closingTime" type="time" required value="${escapeHtml(config.closingTime)}" /></div></div>
+          <button class="primary full" type="submit">Salvar dados</button>
+        </form></section>
+        <section class="panel-card"><h3>${state.editServiceId ? "Editar serviço" : "Cadastrar serviço"}</h3>
+          <form id="service-form" class="form-grid">
+            <input type="hidden" name="id" value="${escapeHtml(state.editServiceId || "")}" />
+            <div class="field"><label for="svc-name">Nome do serviço</label><input id="svc-name" name="name" required maxlength="80" value="${escapeHtml(serviceById(state.editServiceId)?.name || "")}" /></div>
+            <div class="field"><label for="svc-category">Categoria</label><select id="svc-category" name="category">${["Cabelo", "Pedicure / Unhas", "Combos"].map(category => `<option ${serviceById(state.editServiceId)?.category === category ? "selected" : ""}>${escapeHtml(category)}</option>`).join("")}</select></div>
+            <div class="row-between"><div class="field" style="flex:1"><label for="svc-price">Preço (R$)</label><input id="svc-price" name="price" type="number" min="0" step="0.01" required value="${escapeHtml(serviceById(state.editServiceId)?.price ?? "")}" /></div><div class="field" style="flex:1"><label for="svc-duration">Duração (min)</label><input id="svc-duration" name="duration" type="number" min="15" step="15" required value="${escapeHtml(serviceById(state.editServiceId)?.duration ?? 60)}" /></div></div>
+            <div class="field"><label for="svc-description">Descrição</label><textarea id="svc-description" name="description" maxlength="240">${escapeHtml(serviceById(state.editServiceId)?.description || "")}</textarea></div>
+            <div class="row-between"><button class="primary" type="submit">${state.editServiceId ? "Salvar alterações" : "Adicionar serviço"}</button>${state.editServiceId ? `<button class="secondary" type="button" data-cancel-edit>Cancelar edição</button>` : ""}</div>
+          </form>
+          <div style="margin-top:18px">${services.map(service => `<div class="panel-service"><div><strong>${escapeHtml(service.name)}</strong><small>${escapeHtml(service.category)} · ${money(service.price)} · ${Number(service.duration)} min</small></div><div class="booking-actions" style="margin:0"><button class="secondary small-button" type="button" data-edit-service="${escapeHtml(service.id)}">Editar</button><button class="danger-button small-button" type="button" data-delete-service="${escapeHtml(service.id)}" aria-label="Excluir ${escapeHtml(service.name)}">Excluir</button></div></div>`).join("") || `<p class="helper">Nenhum serviço cadastrado.</p>`}</div>
+        </section>
+        <p class="footer-note">Agendamentos confirmados e cancelados aparecem na tela Meus agendamentos do mesmo navegador.</p>`;
+    }
+    function render() {
+      document.getElementById("header-name").textContent = config.name;
+      document.querySelector(".brand-subtitle").textContent = config.subtitle;
+      const views = { home: homeView, detail: detailView, booking: bookingView, bookings: bookingsView, menu: menuView, owner: ownerView };
+      app.innerHTML = (views[state.view] || homeView)();
+      document.querySelectorAll(".nav-button").forEach(button => button.classList.toggle("active", button.dataset.view === state.view || (state.view === "detail" && button.dataset.view === "home")));
+      setupImages();
+      if (state.view === "booking") bindBookingForm();
+      if (state.view === "owner") bindOwnerForms();
+    }
+    function setupImages() {
+      const avatarImg = document.querySelector(".avatar img");
+      if (avatarImg) avatarImg.onerror = () => { avatarImg.remove(); };
+      const banner = document.querySelector("[data-banner]");
+      if (banner) {
+        banner.onerror = () => {
+          if (banner.dataset.fallback !== "square") {
+            banner.dataset.fallback = "square";
+            banner.src = "logo-quadrada.png";
+          } else {
+            banner.remove();
+            const monogram = document.createElement("div");
+            monogram.setAttribute("aria-hidden", "true");
+            monogram.style.cssText = "position:absolute;inset:0;display:grid;place-items:center;background:#171313;color:#b88b4a;font:700 86px 'Cormorant Garamond',serif;letter-spacing:.08em";
+            monogram.textContent = "BR";
+            document.querySelector(".hero").prepend(monogram);
+          }
+        };
+      }
+    }
+    function bindBookingForm() {
+      const form = document.getElementById("booking-form");
+      const dateInput = form.elements.date;
+      dateInput.addEventListener("change", () => { state.selectedDate = dateInput.value; state.selectedSlot = null; render(); });
+      document.getElementById("slot-grid").addEventListener("click", event => {
+        const button = event.target.closest("[data-slot]");
+        if (!button) return;
+        state.selectedSlot = button.dataset.slot;
+        render();
+      });
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const data = new FormData(form);
+        const time = String(data.get("time") || "");
+        const editing = bookings.find(booking => booking.id === state.editBookingId);
+        const service = editing ? serviceById(editing.serviceId) : serviceById(state.serviceId);
+        if (!service || !availableSlots(service, String(data.get("date")), editing?.id).includes(time)) {
+          alert("Esse horário acabou de ficar indisponível. Escolha outro horário.");
+          state.selectedSlot = null;
+          render();
+          return;
+        }
+        if (editing) {
+          const updated = { ...editing, name: String(data.get("name")).trim(), phone: String(data.get("phone")).trim(), date: String(data.get("date")), time };
+          const next = bookings.map(booking => booking.id === editing.id ? updated : booking);
+          if (!saveValue(STORAGE.bookings, next)) return;
+          bookings = next;
+          state.editBookingId = null;
+          state.selectedDate = null;
+          state.selectedSlot = null;
+          state.view = "bookings";
+          render();
+          window.open(messageLink(`Olá! Reagendei meu horário no Bruna Ramos Beauty Studio.\nServiço: ${service.name}\nData: ${formatDate(updated.date)} às ${updated.time}\nNome: ${updated.name}\nWhatsApp: ${updated.phone}`), "_blank", "noopener,noreferrer");
+          return;
+        }
+        const booking = {
+          id: globalThis.crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          serviceId: service.id,
+          name: String(data.get("name")).trim(),
+          phone: String(data.get("phone")).trim(),
+          date: String(data.get("date")),
+          time,
+          duration: Number(service.duration),
+          price: Number(service.price),
+          status: "pending",
+          createdAt: new Date().toISOString()
+        };
+        const next = [...bookings, booking];
+        if (!saveValue(STORAGE.bookings, next)) return;
+        bookings = next;
+        state.view = "bookings";
+        state.selectedDate = null;
+        state.selectedSlot = null;
+        render();
+        window.open(messageLink(`Olá! Gostaria de confirmar meu agendamento no Bruna Ramos Beauty Studio.\nServiço: ${service.name}\nData: ${formatDate(booking.date)} às ${booking.time}\nValor: ${money(booking.price)}\nNome: ${booking.name}\nWhatsApp: ${booking.phone}`), "_blank", "noopener,noreferrer");
+      });
+    }
+    function bindOwnerForms() {
+      document.getElementById("config-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(event.currentTarget));
+        if (data.openingTime >= data.closingTime) {
+          alert("O horário de fechamento precisa ser posterior ao horário de abertura.");
+          return;
+        }
+        const next = { ...config, ...data, whatsapp: data.whatsapp.replace(/\D/g, "") };
+        if (!next.whatsapp) { alert("Informe um número válido para o WhatsApp."); return; }
+        if (saveValue(STORAGE.config, next)) { config = next; render(); }
+      });
+      document.getElementById("service-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(event.currentTarget));
+        const service = {
+          id: data.id || `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          name: data.name.trim(),
+          category: data.category,
+          price: Number(data.price),
+          duration: Number(data.duration),
+          description: data.description.trim()
+        };
+        if (!service.name || !Number.isFinite(service.price) || service.price < 0 || !Number.isInteger(service.duration) || service.duration < 15) {
+          alert("Confira o nome, preço e duração do serviço.");
+          return;
+        }
+        const next = data.id ? services.map(item => item.id === data.id ? service : item) : [...services, service];
+        if (saveValue(STORAGE.services, next)) {
+          services = next;
+          state.editServiceId = null;
+          render();
+        }
+      });
+    }
+    document.addEventListener("click", event => {
+      const target = event.target.closest("button");
+      if (!target) return;
+      if (target.dataset.view) { setView(target.dataset.view); return; }
+      if (target.dataset.filter) { state.filter = target.dataset.filter; render(); return; }
+      if (target.dataset.bookService) { state.serviceId = target.dataset.bookService; state.view = "detail"; render(); return; }
+      if (target.dataset.startBooking) { state.serviceId = target.dataset.startBooking; state.editBookingId = null; state.selectedDate = null; state.selectedSlot = null; state.view = "booking"; render(); return; }
+      if (target.dataset.reschedule) {
+        state.editBookingId = target.dataset.reschedule;
+        state.selectedDate = null;
+        state.selectedSlot = null;
+        state.view = "booking";
+        render();
+        return;
+      }
+      if (target.dataset.cancel) {
+        const booking = bookings.find(item => item.id === target.dataset.cancel);
+        if (!booking || !confirm("Deseja cancelar este agendamento?")) return;
+        const next = bookings.map(item => item.id === booking.id ? { ...item, status: "cancelled" } : item);
+        if (saveValue(STORAGE.bookings, next)) { bookings = next; render(); }
+        return;
+      }
+      if (target.dataset.editService) { state.editServiceId = target.dataset.editService; render(); return; }
+      if (target.dataset.cancelEdit !== undefined) { state.editServiceId = null; render(); return; }
+      if (target.dataset.deleteService) {
+        const service = serviceById(target.dataset.deleteService);
+        if (!service || !confirm(`Excluir o serviço "${service.name}"? Agendamentos existentes serão mantidos.`)) return;
+        const next = services.filter(item => item.id !== service.id);
+        if (saveValue(STORAGE.services, next)) { services = next; state.editServiceId = null; render(); }
+      }
+    });
+    window.addEventListener("storage", event => {
+      if (event.key === STORAGE.config || event.key === STORAGE.services || event.key === STORAGE.bookings) {
+        config = loadValue(STORAGE.config, DEFAULT_CONFIG);
+        services = loadValue(STORAGE.services, DEFAULT_SERVICES);
+        bookings = loadValue(STORAGE.bookings, []);
+        render();
+      }
+    });
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(error => console.error("Não foi possível registrar o service worker.", error)));
+    }
+    render();
   </script>
 </body>
 </html>
