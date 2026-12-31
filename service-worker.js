@@ -1,5 +1,5 @@
-const CACHE_NAME = "br-studio-static-v1";
-const APP_SHELL = ["./", "./index.html", "./manifest.json"];
+const CACHE_NAME = "br-studio-static-v2";
+const APP_SHELL = ["./", "./index.html", "./manifest.json", "./supabase-config.js"];
 
 self.addEventListener("install", event => {
   event.waitUntil(

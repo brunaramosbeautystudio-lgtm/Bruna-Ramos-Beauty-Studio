@@ -265,12 +265,12 @@
       <button class="nav-button" type="button" data-view="menu"><span class="nav-icon">☰</span>Menu</button>
     </nav>
   </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
   <script>
     "use strict";
     const STORAGE = {
-      config: "br_studio_cfg_v1",
-      services: "br_studio_svc_v1",
-      bookings: "br_studio_bkg_v1"
+      customerBookings: "br_studio_customer_bkg_v2"
     };
     const DEFAULT_CONFIG = {
       name: "Bruna Ramos Beauty Studio",
@@ -289,36 +289,37 @@
       { id: "combo-beleza", name: "Combo beleza", category: "Combos", price: 115, duration: 150, description: "Manicure e pedicure para sair renovada." }
     ];
     const app = document.getElementById("app");
-    const state = { view: "home", filter: "Todos", serviceId: null, editBookingId: null, selectedDate: null, selectedSlot: null, editServiceId: null, notice: "" };
-    let config = loadValue(STORAGE.config, DEFAULT_CONFIG);
-    let services = loadValue(STORAGE.services, DEFAULT_SERVICES);
-    let bookings = loadValue(STORAGE.bookings, []);
+    const state = { view: "home", filter: "Todos", serviceId: null, editBookingId: null, selectedDate: null, selectedSlot: null, editServiceId: null, notice: "", busySlots: [], busyDate: null, ownerError: "" };
+    let supabaseClient;
+    let ownerAuthenticated = false;
+    let config = structuredClone(DEFAULT_CONFIG);
+    let services = structuredClone(DEFAULT_SERVICES);
+    let bookings = [];
+    let customerBookings = loadValue(STORAGE.customerBookings, []);
 
     function loadValue(key, fallback) {
       try {
-        const raw = localStorage.getItem(key);
+        const raw = sessionStorage.getItem(key);
         if (raw === null) {
-          localStorage.setItem(key, JSON.stringify(fallback));
+          sessionStorage.setItem(key, JSON.stringify(fallback));
           return structuredClone(fallback);
         }
         const value = JSON.parse(raw);
-        if (key === STORAGE.services && !Array.isArray(value)) throw new Error("A lista de serviços salva não é válida.");
-        if (key === STORAGE.bookings && !Array.isArray(value)) throw new Error("A lista de agendamentos salva não é válida.");
-        if (key === STORAGE.config && (!value || typeof value !== "object" || Array.isArray(value))) throw new Error("Os dados do studio salvos não são válidos.");
+        if (!Array.isArray(value)) throw new Error("A lista de agendamentos locais não é válida.");
         return value;
       } catch (error) {
         console.error(`Não foi possível carregar ${key}.`, error);
-        setTimeout(() => alert(`Não foi possível ler os dados salvos (${key}). Verifique o armazenamento do navegador. Os valores padrão serão usados nesta sessão.`), 0);
+        setTimeout(() => alert("Não foi possível ler os agendamentos desta sessão do navegador."), 0);
         return structuredClone(fallback);
       }
     }
     function saveValue(key, value) {
       try {
-        localStorage.setItem(key, JSON.stringify(value));
+        sessionStorage.setItem(key, JSON.stringify(value));
         return true;
       } catch (error) {
         console.error(`Não foi possível salvar ${key}.`, error);
-        alert(`Não foi possível salvar os dados (${key}). Verifique o espaço disponível e as permissões do navegador.`);
+        alert("Não foi possível salvar seus agendamentos nesta sessão do navegador.");
         return false;
       }
     }
@@ -327,6 +328,118 @@
     }
     function money(value) {
       return Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+    function apiErrorMessage(error) {
+      const message = String(error?.message || error || "");
+      if (message.includes("SLOT_TAKEN") || message.includes("no_overlapping_active_bookings")) return "Esse horário acabou de ser reservado. Escolha outro.";
+      if (message.includes("INVALID_APPOINTMENT_TIME") || message.includes("OUTSIDE_BUSINESS_HOURS")) return "Esse horário não está disponível.";
+      if (message.includes("SERVICE_UNAVAILABLE")) return "Esse serviço não está mais disponível.";
+      return "Não foi possível concluir a operação. Tente novamente.";
+    }
+    function configFromRow(row) {
+      return {
+        name: row.name,
+        subtitle: row.subtitle,
+        whatsapp: row.whatsapp,
+        instagram: row.instagram,
+        address: row.address,
+        openingTime: String(row.opening_time).slice(0, 5),
+        closingTime: String(row.closing_time).slice(0, 5)
+      };
+    }
+    function bookingFromRow(row) {
+      return {
+        id: row.id,
+        serviceId: row.service_id,
+        serviceName: row.service_name,
+        name: row.customer_name,
+        phone: row.customer_phone,
+        date: row.appointment_date,
+        time: String(row.appointment_time).slice(0, 5),
+        duration: Number(row.duration),
+        price: Number(row.price),
+        status: row.status
+      };
+    }
+    async function loadPublicData() {
+      const [{ data: configRow, error: configError }, { data: serviceRows, error: servicesError }] = await Promise.all([
+        supabaseClient.from("studio_config").select("*").eq("id", true).single(),
+        supabaseClient.from("services").select("*").eq("is_active", true).order("created_at")
+      ]);
+      if (configError) throw configError;
+      if (servicesError) throw servicesError;
+      if (!configRow) throw new Error("O perfil do studio ainda não foi configurado no banco.");
+      config = configFromRow(configRow);
+      services = serviceRows.map(service => ({
+        id: service.id,
+        name: service.name,
+        category: service.category,
+        price: Number(service.price),
+        duration: Number(service.duration),
+        description: service.description
+      }));
+    }
+    async function loadBusySlots(date) {
+      const { data, error } = await supabaseClient.rpc("get_busy_slots", { p_date: date });
+      if (error) throw error;
+      state.busyDate = date;
+      state.busySlots = data.map(slot => ({
+        time: String(slot.appointment_time).slice(0, 5),
+        duration: Number(slot.duration)
+      }));
+    }
+    async function loadOwnerBookings() {
+      const { data, error } = await supabaseClient
+        .from("bookings")
+        .select("*")
+        .order("appointment_date")
+        .order("appointment_time");
+      if (error) throw error;
+      bookings = data.map(bookingFromRow);
+    }
+    async function checkOwnerAccess() {
+      const { data, error } = await supabaseClient.rpc("is_studio_owner");
+      if (error) throw error;
+      ownerAuthenticated = data === true;
+      return ownerAuthenticated;
+    }
+    function showStartupError(error) {
+      console.error("Falha ao conectar ao Supabase.", error);
+      app.innerHTML = `<section class="empty-card" role="alert"><h1 class="page-title">Não foi possível carregar o app</h1><p>Confira a conexão com o Supabase e se o arquivo <code>supabase/schema.sql</code> já foi executado no projeto.</p></section>`;
+    }
+    async function initialize() {
+      const settings = window.BR_STUDIO_SUPABASE_CONFIG;
+      if (!window.supabase?.createClient || !settings?.url || !settings?.publishableKey) {
+        showStartupError(new Error("Configuração do Supabase ausente."));
+        return;
+      }
+      try {
+        supabaseClient = window.supabase.createClient(settings.url, settings.publishableKey);
+        supabaseClient.auth.onAuthStateChange(event => {
+          if (event === "SIGNED_OUT") {
+            ownerAuthenticated = false;
+            bookings = [];
+            if (state.view === "owner") render();
+          }
+        });
+        const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
+        if (sessionError) throw sessionError;
+        await loadPublicData();
+        if (session) {
+          try {
+            if (await checkOwnerAccess()) await loadOwnerBookings();
+            else await supabaseClient.auth.signOut();
+          } catch (error) {
+            console.error("Não foi possível validar a sessão da dona.", error);
+            await supabaseClient.auth.signOut();
+            ownerAuthenticated = false;
+            bookings = [];
+          }
+        }
+        render();
+      } catch (error) {
+        showStartupError(error);
+      }
     }
     function localDateString(date = new Date()) {
       const year = date.getFullYear();
@@ -382,8 +495,8 @@
       const [hours, minutes] = time.split(":").map(Number);
       return hours * 60 + minutes;
     }
-    function availableSlots(service, date, editingId = null) {
-      if (!date) return [];
+    function availableSlots(service, date) {
+      if (!date || state.busyDate !== date) return [];
       const weekday = new Date(`${date}T12:00:00`).getDay();
       if (weekday === 0) return [];
       const start = timeToMinutes(config.openingTime);
@@ -392,8 +505,7 @@
       for (let minutes = start; minutes + Number(service.duration) <= close; minutes += 30) {
         const time = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
         const requestedEnd = minutes + Number(service.duration);
-        const conflict = bookings.some(booking => {
-          if (booking.id === editingId || booking.status === "cancelled" || booking.date !== date) return false;
+        const conflict = state.busySlots.some(booking => {
           const bookedStart = timeToMinutes(booking.time);
           const bookedEnd = bookedStart + Number(booking.duration);
           return minutes < bookedEnd && requestedEnd > bookedStart;
@@ -404,11 +516,11 @@
       return result;
     }
     function bookingView() {
-      const editing = bookings.find(booking => booking.id === state.editBookingId);
+      const editing = customerBookings.find(booking => booking.id === state.editBookingId);
       const service = editing ? serviceById(editing.serviceId) : serviceById(state.serviceId);
       if (!service) return bookingsView();
       const dateValue = state.selectedDate || editing?.date || localDateString();
-      const slots = availableSlots(service, dateValue, editing?.id);
+      const slots = availableSlots(service, dateValue);
       const selected = state.selectedSlot && slots.includes(state.selectedSlot) ? state.selectedSlot : (editing?.time && slots.includes(editing.time) ? editing.time : "");
       return `<button class="text-button back-row" type="button" data-view="${editing ? "bookings" : "detail"}">← Voltar</button>
         <div class="eyebrow">${editing ? "Alterar horário" : "Novo agendamento"}</div>
@@ -421,24 +533,25 @@
           <div><div class="row-between"><strong style="font-size:12px">Horários disponíveis</strong><span class="duration">${escapeHtml(config.openingTime)}–${escapeHtml(config.closingTime)}</span></div>
             <div class="slot-grid" id="slot-grid">${slots.map(slot => `<button type="button" class="slot ${slot === selected ? "selected" : ""}" data-slot="${slot}" aria-pressed="${slot === selected}">${slot}</button>`).join("") || `<p class="helper">Não há horários disponíveis nesta data.</p>`}</div>
           </div>
+          ${state.notice ? `<p class="notice" role="alert">${escapeHtml(state.notice)}</p>` : ""}
           <input type="hidden" name="time" value="${escapeHtml(selected)}" />
-          <button class="primary full" type="submit" ${selected ? "" : "disabled"}>${editing ? "Salvar novo horário" : "Confirmar pelo WhatsApp"}</button>
+          <button class="primary full" type="submit" ${selected ? "" : "disabled"}>${editing ? "Salvar novo horário" : "Confirmar agendamento"}</button>
           ${!slots.length ? `<a class="secondary full" href="${messageLink(`Olá! Gostaria de entrar na lista de espera para ${service.name} em ${formatDate(dateValue)}.`)}" target="_blank" rel="noopener noreferrer">Entrar na lista de espera</a>` : ""}
-          <p class="helper">O pedido será registrado neste dispositivo. A confirmação final do horário é feita pelo WhatsApp.</p>
+          <p class="helper">O pedido será registrado na agenda do studio. Seus dados para acompanhar ficam salvos somente neste navegador.</p>
         </form>`;
     }
     function bookingsView() {
-      const upcoming = bookings.filter(booking => booking.status !== "cancelled").sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+      const upcoming = customerBookings.filter(booking => booking.status !== "cancelled").sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
       const cards = upcoming.map(booking => {
         const service = serviceById(booking.serviceId);
-        return `<article class="booking-card"><div class="booking-top"><div><h3>${escapeHtml(service?.name || "Serviço indisponível")}</h3><p>${escapeHtml(booking.name)} · ${escapeHtml(booking.phone)}</p></div><span class="booking-status">${booking.status === "confirmed" ? "Solicitado" : "Agendado"}</span></div>
+        return `<article class="booking-card"><div class="booking-top"><div><h3>${escapeHtml(service?.name || "Serviço indisponível")}</h3><p>${escapeHtml(booking.name)} · ${escapeHtml(booking.phone)}</p></div><span class="booking-status">${booking.status === "confirmed" ? "Confirmado" : "Solicitado"}</span></div>
           <p style="margin-top:9px">${escapeHtml(formatDate(booking.date))} às ${escapeHtml(booking.time)} · ${money(booking.price)}</p>
-          <div class="booking-actions"><button class="secondary small-button" type="button" data-reschedule="${escapeHtml(booking.id)}">Reagendar</button><button class="danger-button small-button" type="button" data-cancel="${escapeHtml(booking.id)}">Cancelar</button></div>
+          <div class="booking-actions"><a class="secondary small-button" href="${messageLink(`Olá! Gostaria de confirmar meu agendamento no Bruna Ramos Beauty Studio.\nServiço: ${service?.name || "Serviço"}\nData: ${formatDate(booking.date)} às ${booking.time}\nValor: ${money(booking.price)}\nNome: ${booking.name}\nWhatsApp: ${booking.phone}`)}" target="_blank" rel="noopener noreferrer">WhatsApp</a><button class="secondary small-button" type="button" data-reschedule="${escapeHtml(booking.id)}">Reagendar</button><button class="danger-button small-button" type="button" data-cancel="${escapeHtml(booking.id)}">Cancelar</button></div>
         </article>`;
       }).join("");
-      const cancelled = bookings.filter(booking => booking.status === "cancelled");
+      const cancelled = customerBookings.filter(booking => booking.status === "cancelled");
       return `<div class="eyebrow">Sua agenda</div><h1 class="page-title">Meus agendamentos</h1>
-        <p class="helper">Os agendamentos ficam salvos neste navegador.</p>
+        <p class="helper">Aqui aparecem apenas os agendamentos desta aba do navegador.</p>
         <section class="booking-list" style="margin-top:15px">${cards || `<div class="empty-card">Você ainda não tem agendamentos ativos.<br />Escolha um serviço para reservar seu horário.</div>`}</section>
         ${cancelled.length ? `<p class="helper" style="margin-top:18px">${cancelled.length} agendamento(s) cancelado(s) oculto(s).</p>` : ""}`;
     }
@@ -452,17 +565,33 @@
           <button class="menu-link" type="button" data-view="owner"><span>Painel da Dona</span><span>›</span></button>
         </div>
         <section class="location-card"><span class="pin">⌖</span><div><strong>Endereço</strong><span>${escapeHtml(config.address)}</span></div></section>
-        <p class="footer-note">Dados guardados localmente neste dispositivo. Para sincronizar reservas entre clientes e dispositivos, será necessário conectar um serviço de backend.</p>`;
+        <p class="footer-note">Agendamentos sincronizados com a agenda do studio. Seus dados pessoais não ficam visíveis para outros clientes.</p>`;
     }
     function ownerView() {
+        if (!ownerAuthenticated) {
+          return `<button class="text-button back-row" type="button" data-view="menu">← Voltar ao menu</button>
+            <div class="eyebrow">Área administrativa protegida</div><h1 class="page-title">Painel da Dona</h1>
+            <div class="notice">Entre com o e-mail e a senha cadastrados para a proprietária. Clientes podem agendar sem criar conta.</div>
+            <form id="owner-login-form" class="form-grid">
+              <div class="field"><label for="owner-email">E-mail</label><input id="owner-email" name="email" type="email" autocomplete="username" required /></div>
+              <div class="field"><label for="owner-password">Senha</label><input id="owner-password" name="password" type="password" autocomplete="current-password" required /></div>
+              <button class="primary full" type="submit">Entrar no painel</button>
+              <p class="helper" id="owner-login-error" role="alert">${escapeHtml(state.ownerError)}</p>
+            </form>`;
+        }
       const today = localDateString();
       const active = bookings.filter(booking => booking.status !== "cancelled");
       const todayCount = active.filter(booking => booking.date === today).length;
       const futureCount = active.filter(booking => booking.date >= today).length;
       return `<button class="text-button back-row" type="button" data-view="menu">← Voltar ao menu</button>
-        <div class="eyebrow">Área administrativa local</div><h1 class="page-title">Painel da Dona</h1>
-        <div class="notice">Este painel não tem senha e os dados ficam somente neste navegador. Não use para guardar informações sensíveis.</div>
+          <div class="row-between"><div><div class="eyebrow">Área administrativa protegida</div><h1 class="page-title">Painel da Dona</h1></div><button class="secondary small-button" type="button" data-owner-signout>Sair</button></div>
+          <div class="notice">Agenda sincronizada com o Supabase. Os clientes não conseguem consultar os dados uns dos outros.</div>
         <div class="kpi-grid"><div class="kpi"><strong>${active.length}</strong><span>agendamentos ativos</span></div><div class="kpi"><strong>${todayCount}</strong><span>para hoje</span></div><div class="kpi"><strong>${futureCount}</strong><span>próximos</span></div></div>
+          <section class="panel-card"><h3>Agendamentos</h3>
+            <div class="booking-list">${bookings.map(booking => `<article class="booking-card"><div class="booking-top"><div><h3>${escapeHtml(booking.serviceName)}</h3><p>${escapeHtml(booking.name)} · ${escapeHtml(booking.phone)}</p></div><span class="booking-status">${booking.status === "confirmed" ? "Confirmado" : booking.status === "cancelled" ? "Cancelado" : "Solicitado"}</span></div>
+              <p style="margin-top:9px">${escapeHtml(formatDate(booking.date))} às ${escapeHtml(booking.time)} · ${money(booking.price)}</p>
+              ${booking.status === "pending" ? `<div class="booking-actions"><button class="primary small-button" type="button" data-owner-confirm="${escapeHtml(booking.id)}">Confirmar</button><button class="danger-button small-button" type="button" data-owner-cancel="${escapeHtml(booking.id)}">Cancelar</button></div>` : ""}</article>`).join("") || `<div class="empty-card">Ainda não há agendamentos.</div>`}</div>
+          </section>
         <section class="panel-card"><h3>Dados do studio</h3><form id="config-form" class="form-grid">
           <div class="field"><label for="cfg-name">Nome</label><input id="cfg-name" name="name" required value="${escapeHtml(config.name)}" /></div>
           <div class="field"><label for="cfg-subtitle">Subtítulo</label><input id="cfg-subtitle" name="subtitle" value="${escapeHtml(config.subtitle)}" /></div>
@@ -483,7 +612,7 @@
           </form>
           <div style="margin-top:18px">${services.map(service => `<div class="panel-service"><div><strong>${escapeHtml(service.name)}</strong><small>${escapeHtml(service.category)} · ${money(service.price)} · ${Number(service.duration)} min</small></div><div class="booking-actions" style="margin:0"><button class="secondary small-button" type="button" data-edit-service="${escapeHtml(service.id)}">Editar</button><button class="danger-button small-button" type="button" data-delete-service="${escapeHtml(service.id)}" aria-label="Excluir ${escapeHtml(service.name)}">Excluir</button></div></div>`).join("") || `<p class="helper">Nenhum serviço cadastrado.</p>`}</div>
         </section>
-        <p class="footer-note">Agendamentos confirmados e cancelados aparecem na tela Meus agendamentos do mesmo navegador.</p>`;
+        <p class="footer-note">Acesso restrito à proprietária autenticada.</p>`;
     }
     function render() {
       document.getElementById("header-name").textContent = config.name;
@@ -518,63 +647,133 @@
     function bindBookingForm() {
       const form = document.getElementById("booking-form");
       const dateInput = form.elements.date;
-      dateInput.addEventListener("change", () => { state.selectedDate = dateInput.value; state.selectedSlot = null; render(); });
+      dateInput.addEventListener("change", async () => {
+        state.selectedDate = dateInput.value;
+        state.selectedSlot = null;
+        state.notice = "";
+        try {
+          await loadBusySlots(dateInput.value);
+          render();
+        } catch (error) {
+          state.notice = apiErrorMessage(error);
+          render();
+        }
+      });
       document.getElementById("slot-grid").addEventListener("click", event => {
         const button = event.target.closest("[data-slot]");
         if (!button) return;
         state.selectedSlot = button.dataset.slot;
         render();
       });
-      form.addEventListener("submit", event => {
+      form.addEventListener("submit", async event => {
         event.preventDefault();
         if (!form.reportValidity()) return;
         const data = new FormData(form);
         const time = String(data.get("time") || "");
-        const editing = bookings.find(booking => booking.id === state.editBookingId);
+        const date = String(data.get("date"));
+        const editing = customerBookings.find(booking => booking.id === state.editBookingId);
         const service = editing ? serviceById(editing.serviceId) : serviceById(state.serviceId);
-        if (!service || !availableSlots(service, String(data.get("date")), editing?.id).includes(time)) {
+        if (!service || !availableSlots(service, date).includes(time)) {
           alert("Esse horário acabou de ficar indisponível. Escolha outro horário.");
           state.selectedSlot = null;
           render();
           return;
         }
-        if (editing) {
-          const updated = { ...editing, name: String(data.get("name")).trim(), phone: String(data.get("phone")).trim(), date: String(data.get("date")), time };
-          const next = bookings.map(booking => booking.id === editing.id ? updated : booking);
-          if (!saveValue(STORAGE.bookings, next)) return;
-          bookings = next;
+        try {
+          const name = String(data.get("name")).trim();
+          const phone = String(data.get("phone")).trim();
+          let booking;
+          if (editing) {
+            const { data: updated, error } = await supabaseClient.rpc("reschedule_my_booking", {
+              p_booking_id: editing.id,
+              p_manage_token: editing.manageToken,
+              p_customer_name: name,
+              p_customer_phone: phone,
+              p_appointment_date: date,
+              p_appointment_time: time
+            });
+            if (error) throw error;
+            if (!updated) throw new Error("BOOKING_NOT_FOUND");
+            booking = { ...editing, date, time, name, phone, status: "pending" };
+            customerBookings = customerBookings.map(item => item.id === editing.id ? booking : item);
+          } else {
+            const { data: created, error } = await supabaseClient.rpc("create_booking", {
+              p_service_id: service.id,
+              p_customer_name: name,
+              p_customer_phone: phone,
+              p_appointment_date: date,
+              p_appointment_time: time
+            });
+            if (error) throw error;
+            booking = {
+              id: created.id,
+              manageToken: created.manage_token,
+              serviceId: service.id,
+              name,
+              phone,
+              date,
+              time,
+              duration: Number(service.duration),
+              price: Number(service.price),
+              status: "pending"
+            };
+            customerBookings = [...customerBookings, booking];
+          }
+          saveValue(STORAGE.customerBookings, customerBookings);
           state.editBookingId = null;
+          state.view = "bookings";
           state.selectedDate = null;
           state.selectedSlot = null;
-          state.view = "bookings";
           render();
-          window.open(messageLink(`Olá! Reagendei meu horário no Bruna Ramos Beauty Studio.\nServiço: ${service.name}\nData: ${formatDate(updated.date)} às ${updated.time}\nNome: ${updated.name}\nWhatsApp: ${updated.phone}`), "_blank", "noopener,noreferrer");
-          return;
+        } catch (error) {
+          console.error("Falha ao salvar agendamento.", error);
+          alert(apiErrorMessage(error));
+          await loadBusySlots(date).catch(loadError => console.error("Falha ao atualizar horários.", loadError));
+          render();
         }
-        const booking = {
-          id: globalThis.crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-          serviceId: service.id,
-          name: String(data.get("name")).trim(),
-          phone: String(data.get("phone")).trim(),
-          date: String(data.get("date")),
-          time,
-          duration: Number(service.duration),
-          price: Number(service.price),
-          status: "pending",
-          createdAt: new Date().toISOString()
-        };
-        const next = [...bookings, booking];
-        if (!saveValue(STORAGE.bookings, next)) return;
-        bookings = next;
-        state.view = "bookings";
-        state.selectedDate = null;
-        state.selectedSlot = null;
-        render();
-        window.open(messageLink(`Olá! Gostaria de confirmar meu agendamento no Bruna Ramos Beauty Studio.\nServiço: ${service.name}\nData: ${formatDate(booking.date)} às ${booking.time}\nValor: ${money(booking.price)}\nNome: ${booking.name}\nWhatsApp: ${booking.phone}`), "_blank", "noopener,noreferrer");
       });
     }
     function bindOwnerForms() {
-      document.getElementById("config-form").addEventListener("submit", event => {
+      const loginForm = document.getElementById("owner-login-form");
+      if (loginForm) {
+        loginForm.addEventListener("submit", async event => {
+          event.preventDefault();
+          const data = new FormData(loginForm);
+          state.ownerError = "";
+          let authenticated = false;
+          try {
+            const { error } = await supabaseClient.auth.signInWithPassword({
+              email: String(data.get("email")).trim(),
+              password: String(data.get("password"))
+            });
+            if (error) throw error;
+            authenticated = true;
+            if (!await checkOwnerAccess()) {
+              throw new Error("NOT_STUDIO_OWNER");
+            }
+            await loadOwnerBookings();
+            state.ownerError = "";
+            render();
+          } catch (error) {
+            console.error("Falha no acesso ao painel da dona.", error);
+            if (authenticated) {
+              const { error: signOutError } = await supabaseClient.auth.signOut();
+              if (signOutError) console.error("Não foi possível encerrar a sessão não autorizada.", signOutError);
+              ownerAuthenticated = false;
+            }
+            state.ownerError = error.message === "NOT_STUDIO_OWNER"
+              ? "Esta conta não está autorizada a acessar o painel."
+              : authenticated
+                ? "Não foi possível validar a autorização desta conta no Supabase."
+                : "E-mail ou senha inválidos.";
+            render();
+          }
+        });
+        return;
+      }
+      if (!ownerAuthenticated) return;
+
+      document.getElementById("config-form").addEventListener("submit", async event => {
         event.preventDefault();
         const data = Object.fromEntries(new FormData(event.currentTarget));
         if (data.openingTime >= data.closingTime) {
@@ -583,13 +782,30 @@
         }
         const next = { ...config, ...data, whatsapp: data.whatsapp.replace(/\D/g, "") };
         if (!next.whatsapp) { alert("Informe um número válido para o WhatsApp."); return; }
-        if (saveValue(STORAGE.config, next)) { config = next; render(); }
+        try {
+          const { error } = await supabaseClient.from("studio_config").update({
+            name: next.name,
+            subtitle: next.subtitle,
+            whatsapp: next.whatsapp,
+            instagram: next.instagram,
+            address: next.address,
+            opening_time: next.openingTime,
+            closing_time: next.closingTime,
+            updated_at: new Date().toISOString()
+          }).eq("id", true);
+          if (error) throw error;
+          await loadPublicData();
+          render();
+        } catch (error) {
+          console.error("Falha ao salvar dados do studio.", error);
+          alert(apiErrorMessage(error));
+        }
       });
-      document.getElementById("service-form").addEventListener("submit", event => {
+      document.getElementById("service-form").addEventListener("submit", async event => {
         event.preventDefault();
         const data = Object.fromEntries(new FormData(event.currentTarget));
         const service = {
-          id: data.id || `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          id: data.id || crypto.randomUUID(),
           name: data.name.trim(),
           category: data.category,
           price: Number(data.price),
@@ -600,34 +816,108 @@
           alert("Confira o nome, preço e duração do serviço.");
           return;
         }
-        const next = data.id ? services.map(item => item.id === data.id ? service : item) : [...services, service];
-        if (saveValue(STORAGE.services, next)) {
-          services = next;
+        try {
+          const { error } = data.id
+            ? await supabaseClient.from("services").update({
+                name: service.name, category: service.category, price: service.price,
+                duration: service.duration, description: service.description
+              }).eq("id", service.id)
+            : await supabaseClient.from("services").insert({
+                id: service.id, name: service.name, category: service.category, price: service.price,
+                duration: service.duration, description: service.description, is_active: true
+              });
+          if (error) throw error;
+          await loadPublicData();
           state.editServiceId = null;
           render();
+        } catch (error) {
+          console.error("Falha ao salvar serviço.", error);
+          alert(apiErrorMessage(error));
         }
       });
     }
-    document.addEventListener("click", event => {
+    document.addEventListener("click", async event => {
       const target = event.target.closest("button");
       if (!target) return;
       if (target.dataset.view) { setView(target.dataset.view); return; }
       if (target.dataset.filter) { state.filter = target.dataset.filter; render(); return; }
       if (target.dataset.bookService) { state.serviceId = target.dataset.bookService; state.view = "detail"; render(); return; }
-      if (target.dataset.startBooking) { state.serviceId = target.dataset.startBooking; state.editBookingId = null; state.selectedDate = null; state.selectedSlot = null; state.view = "booking"; render(); return; }
-      if (target.dataset.reschedule) {
-        state.editBookingId = target.dataset.reschedule;
-        state.selectedDate = null;
+      if (target.dataset.startBooking) {
+        state.serviceId = target.dataset.startBooking;
+        state.editBookingId = null;
+        state.selectedDate = localDateString();
         state.selectedSlot = null;
+        state.busyDate = null;
+        state.notice = "";
         state.view = "booking";
-        render();
+        try {
+          await loadBusySlots(state.selectedDate);
+          render();
+        } catch (error) {
+          state.notice = apiErrorMessage(error);
+          render();
+        }
+        return;
+      }
+      if (target.dataset.reschedule) {
+        const booking = customerBookings.find(item => item.id === target.dataset.reschedule);
+        if (!booking) return;
+        state.editBookingId = target.dataset.reschedule;
+        state.selectedDate = booking.date;
+        state.selectedSlot = null;
+        state.busyDate = null;
+        state.notice = "";
+        state.view = "booking";
+        try {
+          await loadBusySlots(booking.date);
+          render();
+        } catch (error) {
+          state.notice = apiErrorMessage(error);
+          render();
+        }
         return;
       }
       if (target.dataset.cancel) {
-        const booking = bookings.find(item => item.id === target.dataset.cancel);
+        const booking = customerBookings.find(item => item.id === target.dataset.cancel);
         if (!booking || !confirm("Deseja cancelar este agendamento?")) return;
-        const next = bookings.map(item => item.id === booking.id ? { ...item, status: "cancelled" } : item);
-        if (saveValue(STORAGE.bookings, next)) { bookings = next; render(); }
+        const { data, error } = await supabaseClient.rpc("cancel_my_booking", {
+          p_booking_id: booking.id,
+          p_manage_token: booking.manageToken
+        });
+        if (error || !data) {
+          console.error("Falha ao cancelar agendamento.", error);
+          alert(apiErrorMessage(error || "BOOKING_NOT_FOUND"));
+          return;
+        }
+        customerBookings = customerBookings.map(item => item.id === booking.id ? { ...item, status: "cancelled" } : item);
+        saveValue(STORAGE.customerBookings, customerBookings);
+        render();
+        return;
+      }
+      if (target.dataset.ownerConfirm || target.dataset.ownerCancel) {
+        const id = target.dataset.ownerConfirm || target.dataset.ownerCancel;
+        const status = target.dataset.ownerConfirm ? "confirmed" : "cancelled";
+        const { error } = await supabaseClient.from("bookings").update({ status }).eq("id", id);
+        if (error) {
+          console.error("Falha ao atualizar agendamento.", error);
+          alert(apiErrorMessage(error));
+          return;
+        }
+        await loadOwnerBookings();
+        render();
+        return;
+      }
+      if (target.dataset.ownerSignout !== undefined) {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) {
+          console.error("Falha ao sair do painel.", error);
+          alert("Não foi possível encerrar a sessão. Tente novamente.");
+          return;
+        }
+        ownerAuthenticated = false;
+        bookings = [];
+        state.view = "owner";
+        render();
         return;
       }
       if (target.dataset.editService) { state.editServiceId = target.dataset.editService; render(); return; }
@@ -635,22 +925,28 @@
       if (target.dataset.deleteService) {
         const service = serviceById(target.dataset.deleteService);
         if (!service || !confirm(`Excluir o serviço "${service.name}"? Agendamentos existentes serão mantidos.`)) return;
-        const next = services.filter(item => item.id !== service.id);
-        if (saveValue(STORAGE.services, next)) { services = next; state.editServiceId = null; render(); }
+        const { error } = await supabaseClient.from("services").update({ is_active: false }).eq("id", service.id);
+        if (error) {
+          console.error("Falha ao desativar serviço.", error);
+          alert(apiErrorMessage(error));
+          return;
+        }
+        await loadPublicData();
+        state.editServiceId = null;
+        render();
       }
     });
     window.addEventListener("storage", event => {
-      if (event.key === STORAGE.config || event.key === STORAGE.services || event.key === STORAGE.bookings) {
-        config = loadValue(STORAGE.config, DEFAULT_CONFIG);
-        services = loadValue(STORAGE.services, DEFAULT_SERVICES);
-        bookings = loadValue(STORAGE.bookings, []);
+      if (event.key === STORAGE.customerBookings) {
+        customerBookings = loadValue(STORAGE.customerBookings, []);
         render();
       }
     });
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
       window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(error => console.error("Não foi possível registrar o service worker.", error)));
     }
-    render();
+    app.innerHTML = `<div class="empty-card" role="status">Carregando o app…</div>`;
+    initialize();
   </script>
 </body>
 </html>
