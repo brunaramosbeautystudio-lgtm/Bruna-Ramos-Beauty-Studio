@@ -1,17 +1,18 @@
-{
+ {
   "name": "Bruna Ramos Beauty Studio",
   "short_name": "Bruna Ramos",
-  "description": "Agende seu momento de cuidado no Bruna Ramos Beauty Studio.",
-  "lang": "pt-BR",
+  "description": "Agendamento de cabelo, manicure e pedicure no Bruna Ramos Beauty Studio.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "theme_color": "#c97b84",
+  "orientation": "portrait",
   "background_color": "#faf7f5",
+  "theme_color": "#c97b84",
+  "lang": "pt-BR",
   "icons": [
     {
       "src": "logo-quadrada.png",
-      "sizes": "192x192",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
@@ -19,7 +20,7 @@
       "src": "logo-quadrada.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "maskable"
     }
   ]
 }
