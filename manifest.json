@@ -1,0 +1,25 @@
+{
+  "name": "Bruna Ramos Beauty Studio",
+  "short_name": "Bruna Ramos",
+  "description": "Agende seu momento de cuidado no Bruna Ramos Beauty Studio.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#c97b84",
+  "background_color": "#faf7f5",
+  "icons": [
+    {
+      "src": "logo-quadrada.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo-quadrada.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
