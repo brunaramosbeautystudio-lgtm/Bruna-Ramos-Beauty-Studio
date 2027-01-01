@@ -7,6 +7,8 @@
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#B76E79" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
@@ -71,15 +73,18 @@
   </style>
 </head>
 <body class="max-w-md mx-auto min-h-screen relative">
+  <!-- AVISO DE STATUS DO BANCO -->
+  <div id="db-status-banner" class="hidden mx-4 mt-3 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs"></div>
+
   <!-- TELA: INÍCIO -->
-  <section id="view-home" class="px-4 pt-6 pb-6 space-y-5 fade-in">
+  <section id="view-home" class="px-4 pt-5 pb-6 space-y-5 fade-in">
     <div class="flex items-center justify-between">
       <div>
         <h1 class="text-2xl font-bold tracking-tight">Olá, <span class="text-rosebrand">seja bem-vinda</span></h1>
         <p id="today-label" class="text-sm text-muted capitalize mt-0.5"></p>
       </div>
       <div class="w-11 h-11 rounded-full gold-ring flex items-center justify-center overflow-hidden shrink-0">
-        <img src="14186.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <img src="./logo-quadrada.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
         <span class="hidden text-gold font-serif font-bold text-sm">BR</span>
       </div>
     </div>
@@ -90,7 +95,7 @@
       <div id="last-booking-card" class="bg-surface border border-rosebrand/40 rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer" onclick="switchTab('appointments')">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-12 h-12 rounded-full gold-ring flex items-center justify-center overflow-hidden shrink-0">
-            <img src="14186.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <img src="./logo-quadrada.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
             <span class="hidden text-gold font-serif font-bold text-sm">BR</span>
           </div>
           <div class="min-w-0">
@@ -104,7 +109,7 @@
 
     <!-- Banner Hero -->
     <div class="brand-frame rounded-2xl overflow-hidden shadow-md cursor-pointer" onclick="switchTab('services')">
-      <img src="14187.png" alt="Bruna Ramos Beauty Studio" class="w-full h-48 object-cover" onerror="this.parentElement.innerHTML='<div class=\'p-10 text-center\'><p class=\'font-serif text-gold text-2xl font-bold\'>Bruna Ramos</p><p class=\'text-white/80 text-xs tracking-[0.25em] mt-1\'>BEAUTY STUDIO</p></div>';" />
+      <img src="./logo-banner.png" alt="Bruna Ramos Beauty Studio" class="w-full h-48 object-cover" onerror="this.parentElement.innerHTML='<div class=\'p-10 text-center\'><p class=\'font-serif text-gold text-2xl font-bold\'>Bruna Ramos</p><p class=\'text-white/80 text-xs tracking-[0.25em] mt-1\'>BEAUTY STUDIO</p></div>';" />
     </div>
 
     <!-- Unidade / Salão -->
@@ -112,7 +117,7 @@
       <h2 class="text-base font-bold mb-2">Nosso Estúdio</h2>
       <button onclick="switchTab('services')" class="w-full bg-surface rounded-2xl p-4 border border-charcoal/5 flex items-center gap-3.5 text-left active:scale-[0.99] transition">
         <div class="w-14 h-14 rounded-full gold-ring flex items-center justify-center overflow-hidden shrink-0">
-          <img src="14186.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <img src="./logo-quadrada.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
           <span class="hidden text-gold font-serif font-bold text-base">BR</span>
         </div>
         <div class="flex-1 min-w-0">
@@ -132,11 +137,11 @@
   <!-- TELA: SERVIÇOS -->
   <section id="view-services" class="hidden pb-6 fade-in">
     <div class="relative brand-frame h-44 overflow-hidden">
-      <img src="14187.png" alt="Banner" class="w-full h-full object-cover opacity-80" onerror="this.style.display='none';" />
+      <img src="./logo-banner.png" alt="Banner" class="w-full h-full object-cover opacity-80" onerror="this.style.display='none';" />
       <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20 flex flex-col justify-between p-4">
         <div class="flex items-center justify-between">
           <button onclick="switchTab('home')" class="w-9 h-9 rounded-full bg-white text-charcoal font-bold flex items-center justify-center">&lsaquo;</button>
-          <a href="https://wa.me/5511964972025" target="_blank" class="px-3 h-9 rounded-full bg-white text-charcoal text-xs font-bold flex items-center gap-1">WhatsApp</a>
+          <a href="https://wa.me/5511964972025" target="_blank" rel="noopener" class="px-3 h-9 rounded-full bg-white text-charcoal text-xs font-bold flex items-center gap-1">WhatsApp</a>
         </div>
         <div>
           <h2 class="text-white font-serif text-xl font-bold">Bruna Ramos Beauty Studio</h2>
@@ -145,21 +150,18 @@
       </div>
     </div>
 
-    <!-- Sub-abas -->
     <div class="bg-surface border-b border-charcoal/10 flex text-xs uppercase tracking-wide sticky top-0 z-10">
       <button onclick="setServiceSubTab('lista')" id="subtab-lista" class="flex-1 py-3.5 tab-active">Serviços</button>
       <button onclick="setServiceSubTab('detalhes')" id="subtab-detalhes" class="flex-1 py-3.5 text-muted font-medium">Detalhes</button>
       <button onclick="setServiceSubTab('avaliacoes')" id="subtab-avaliacoes" class="flex-1 py-3.5 text-muted font-medium">Avaliações</button>
     </div>
 
-    <!-- Lista de Serviços -->
     <div id="service-sub-lista" class="px-4 pt-4 space-y-4">
       <input id="service-search" type="text" oninput="renderServices()" placeholder="Pesquisar serviço..." class="w-full bg-surface border border-charcoal/10 rounded-xl px-4 py-3.5 text-sm outline-none focus:border-rosebrand" />
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="category-pills"></div>
       <div id="services-list" class="divide-y divide-charcoal/10 bg-surface rounded-2xl border border-charcoal/5 overflow-hidden"></div>
     </div>
 
-    <!-- Detalhes -->
     <div id="service-sub-detalhes" class="hidden px-4 pt-4 space-y-4">
       <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-3">
         <h3 class="font-bold text-base">Horário de atendimento</h3>
@@ -180,12 +182,11 @@
       </div>
       <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2">
         <h3 class="font-bold text-base">Contato</h3>
-        <a href="https://wa.me/5511964972025" target="_blank" class="block text-sm text-rosebrand font-semibold">WhatsApp: (11) 96497-2025</a>
-        <a href="https://instagram.com/brunaramoscabeleireira" target="_blank" class="block text-sm text-rosebrand font-semibold">Instagram: @brunaramoscabeleireira</a>
+        <a href="https://wa.me/5511964972025" target="_blank" rel="noopener" class="block text-sm text-rosebrand font-semibold">WhatsApp: (11) 96497-2025</a>
+        <a href="https://instagram.com/brunaramoscabeleireira" target="_blank" rel="noopener" class="block text-sm text-rosebrand font-semibold">Instagram: @brunaramoscabeleireira</a>
       </div>
     </div>
 
-    <!-- Avaliações -->
     <div id="service-sub-avaliacoes" class="hidden px-4 pt-4 space-y-3">
       <div class="bg-surface rounded-2xl p-4 border border-charcoal/5">
         <p class="font-bold text-sm">Mariana S.</p>
@@ -209,7 +210,6 @@
     </div>
 
     <div id="selected-service-banner" class="bg-surface rounded-2xl p-3.5 border border-rosebrand/30 flex items-center justify-between"></div>
-
     <div id="day-strip" class="grid grid-cols-7 gap-1.5 text-center"></div>
 
     <div class="space-y-4">
@@ -241,7 +241,10 @@
 
   <!-- TELA: AGENDAMENTOS -->
   <section id="view-appointments" class="hidden px-4 pt-6 pb-6 space-y-4 fade-in">
-    <h1 class="text-2xl font-bold">Agendamentos</h1>
+    <div class="flex items-center justify-between">
+      <h1 class="text-2xl font-bold">Agendamentos</h1>
+      <button onclick="refreshFromCloud()" class="text-xs font-semibold text-rosebrand">Atualizar</button>
+    </div>
     <div id="appointments-list" class="space-y-3"></div>
   </section>
 
@@ -249,7 +252,7 @@
   <section id="view-menu" class="hidden px-4 pt-6 pb-6 space-y-4 fade-in">
     <div class="flex items-center gap-3.5 pb-3 border-b border-charcoal/10">
       <div class="w-14 h-14 rounded-full gold-ring flex items-center justify-center overflow-hidden shrink-0">
-        <img src="14186.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <img src="./logo-quadrada.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
         <span class="hidden text-gold font-serif font-bold text-base">BR</span>
       </div>
       <div>
@@ -259,21 +262,21 @@
     </div>
 
     <div class="bg-surface rounded-2xl border border-charcoal/5 divide-y divide-charcoal/10 overflow-hidden">
-      <button onclick="openOwnerPin()" class="w-full px-4 py-4 flex items-center justify-between text-left">
+      <button onclick="openOwnerAccess()" class="w-full px-4 py-4 flex items-center justify-between text-left">
         <div>
           <p class="font-bold text-sm text-rosebrand">Painel da Dona (Área Restrita)</p>
-          <p class="text-xs text-muted">Agenda, faturamento e edição de serviços</p>
+          <p id="owner-session-label" class="text-xs text-muted">Login com conta cadastrada em studio_owners</p>
         </div>
         <span class="text-rosebrand text-lg font-bold">&rsaquo;</span>
       </button>
-      <a href="https://wa.me/5511964972025" target="_blank" class="w-full px-4 py-4 flex items-center justify-between">
+      <a href="https://wa.me/5511964972025" target="_blank" rel="noopener" class="w-full px-4 py-4 flex items-center justify-between">
         <div>
           <p class="font-semibold text-sm">Falar no WhatsApp</p>
           <p class="text-xs text-muted">(11) 96497-2025</p>
         </div>
         <span class="text-muted text-lg">&rsaquo;</span>
       </a>
-      <a href="https://instagram.com/brunaramoscabeleireira" target="_blank" class="w-full px-4 py-4 flex items-center justify-between">
+      <a href="https://instagram.com/brunaramoscabeleireira" target="_blank" rel="noopener" class="w-full px-4 py-4 flex items-center justify-between">
         <div>
           <p class="font-semibold text-sm">Instagram</p>
           <p class="text-xs text-muted">@brunaramoscabeleireira</p>
@@ -285,7 +288,7 @@
         <p class="text-xs text-muted">Rua Luigi Caruso, 16 - Jd São Noberto</p>
       </div>
     </div>
-    <p class="text-center text-xs text-muted pt-2">Bruna Ramos Beauty Studio • v2.0</p>
+    <p class="text-center text-xs text-muted pt-2">Bruna Ramos Beauty Studio • Supabase + PWA</p>
   </section>
 
   <!-- TELA: PAINEL DA DONA -->
@@ -293,9 +296,9 @@
     <div class="flex items-center justify-between">
       <div>
         <h1 class="text-xl font-bold">Painel da Dona</h1>
-        <p class="text-xs text-muted">Controle de atendimentos e serviços</p>
+        <p id="owner-email-label" class="text-xs text-muted">Agenda compartilhada</p>
       </div>
-      <button onclick="switchTab('menu')" class="px-3 py-1.5 rounded-full bg-surface border border-charcoal/10 text-xs font-semibold">Sair</button>
+      <button onclick="logoutOwner()" class="px-3 py-1.5 rounded-full bg-surface border border-charcoal/10 text-xs font-semibold">Sair</button>
     </div>
 
     <div class="grid grid-cols-2 gap-3">
@@ -335,16 +338,17 @@
     </div>
   </section>
 
-  <!-- MODAL: PIN DA DONA -->
-  <div id="pin-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-surface rounded-2xl p-5 w-full max-w-xs space-y-4">
-      <h3 class="font-bold text-lg text-center">Área da Dona</h3>
-      <p class="text-xs text-muted text-center">Digite o PIN de acesso (padrão: <strong>1234</strong>)</p>
-      <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" class="w-full min-h-[52px] text-center text-xl tracking-widest bg-bg border border-charcoal/15 rounded-xl outline-none focus:border-rosebrand" />
-      <p id="pin-error" class="hidden text-xs text-red-600 text-center font-medium">PIN incorreto.</p>
-      <div class="grid grid-cols-2 gap-2">
-        <button onclick="closePinModal()" class="py-3 rounded-xl bg-bg font-semibold text-sm">Cancelar</button>
-        <button onclick="verifyPin()" class="py-3 rounded-xl bg-rosebrand text-white font-bold text-sm">Entrar</button>
+  <!-- MODAL: LOGIN DA DONA -->
+  <div id="owner-login-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-surface rounded-2xl p-5 w-full max-w-xs space-y-3.5">
+      <h3 class="font-bold text-lg text-center">Login da Dona</h3>
+      <p class="text-xs text-muted text-center">Entre com a conta cadastrada em <strong>studio_owners</strong>.</p>
+      <input id="owner-email" type="email" placeholder="E-mail da dona" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
+      <input id="owner-password" type="password" placeholder="Senha" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
+      <p id="owner-login-error" class="hidden text-xs text-red-600 text-center font-medium"></p>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="closeOwnerLogin()" class="py-3 rounded-xl bg-bg font-semibold text-sm">Cancelar</button>
+        <button onclick="loginOwner()" class="py-3 rounded-xl bg-rosebrand text-white font-bold text-sm">Entrar</button>
       </div>
     </div>
   </div>
@@ -361,17 +365,17 @@
     </button>
     <button onclick="switchTab('menu')" id="nav-menu" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-muted">
       <div class="w-5 h-5 rounded-full overflow-hidden border border-gold">
-        <img src="14186.png" alt="Menu" class="w-full h-full object-cover" onerror="this.style.display='none';" />
+        <img src="./logo-quadrada.png" alt="Menu" class="w-full h-full object-cover" onerror="this.style.display='none';" />
       </div>
       <span class="text-[11px] font-medium">Menu</span>
     </button>
   </nav>
   <script>
     const SALON_WHATSAPP = '5511964972025';
-    const OWNER_PIN = '1234';
     const STORAGE_KEYS = {
       services: 'bruna_ramos_services_v1',
-      bookings: 'bruna_ramos_bookings_v1'
+      bookings: 'bruna_ramos_bookings_v1',
+      myIds: 'bruna_ramos_my_booking_ids_v1'
     };
 
     const DEFAULT_SERVICES = [
@@ -387,22 +391,145 @@
       afternoon: ['13:00', '14:00', '15:00', '16:00', '17:00', '18:00']
     };
 
+    const supaCfg = window.BR_STUDIO_SUPABASE_CONFIG || {};
+    const supabaseClient = (window.supabase && supaCfg.url && supaCfg.publishableKey)
+      ? window.supabase.createClient(supaCfg.url, supaCfg.publishableKey)
+      : null;
+
+    let dbReady = false;
+    let ownerUser = null;
+    let isOwner = false;
     let services = JSON.parse(localStorage.getItem(STORAGE_KEYS.services)) || DEFAULT_SERVICES;
     let bookings = JSON.parse(localStorage.getItem(STORAGE_KEYS.bookings)) || [];
+    let myBookingIds = JSON.parse(localStorage.getItem(STORAGE_KEYS.myIds)) || [];
     let selectedCategory = 'Todos';
     let selectedService = null;
     let selectedDate = new Date().toISOString().split('T')[0];
     let selectedTime = null;
 
-    function saveData() {
+    function saveLocal() {
       localStorage.setItem(STORAGE_KEYS.services, JSON.stringify(services));
       localStorage.setItem(STORAGE_KEYS.bookings, JSON.stringify(bookings));
+      localStorage.setItem(STORAGE_KEYS.myIds, JSON.stringify(myBookingIds));
+    }
+
+    function setBanner(text) {
+      const el = document.getElementById('db-status-banner');
+      if (!text) return el.classList.add('hidden');
+      el.textContent = text;
+      el.classList.remove('hidden');
     }
 
     function formatMoney(v) {
       return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
+    async function checkOwnerRole(user) {
+      if (!supabaseClient || !user) return false;
+      const { data, error } = await supabaseClient
+        .from('studio_owners')
+        .select('user_id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      return !error && !!data;
+    }
+
+    async function refreshFromCloud() {
+      if (!supabaseClient) {
+        setBanner('Supabase não configurado; usando dados locais do navegador.');
+        return;
+      }
+      try {
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        ownerUser = sessionData?.session?.user || null;
+        isOwner = ownerUser ? await checkOwnerRole(ownerUser) : false;
+        document.getElementById('owner-session-label').textContent = isOwner
+          ? `Conectada como ${ownerUser.email}`
+          : 'Login com conta cadastrada em studio_owners';
+
+        const srvRes = await supabaseClient.from('services').select('*').order('name');
+        if (srvRes.error) throw srvRes.error;
+        dbReady = true;
+        setBanner('');
+        if (srvRes.data && srvRes.data.length) {
+          services = srvRes.data.map(r => ({
+            id: r.id,
+            name: r.name,
+            category: r.category || 'Cabelo',
+            price: Number(r.price || 0),
+            duration: Number(r.duration_min || r.duration || 60),
+            desc: r.description || r.desc || ''
+          }));
+        }
+
+        const bkRes = await supabaseClient.from('bookings').select('*').order('booking_date', { ascending: true });
+        if (!bkRes.error && Array.isArray(bkRes.data)) {
+          bookings = bkRes.data.map(r => ({
+            id: r.id,
+            serviceId: r.service_id,
+            serviceName: r.service_name,
+            price: Number(r.price || 0),
+            date: r.booking_date,
+            time: r.booking_time,
+            clientName: r.client_name,
+            clientPhone: r.client_phone,
+            status: r.status || 'pendente'
+          }));
+        }
+        saveLocal();
+      } catch (e) {
+        dbReady = false;
+        setBanner('Esquema do Supabase ainda não aplicado ou sem conexão: exibindo agenda local.');
+      }
+      updateHomeCard();
+      if (!document.getElementById('view-services').classList.contains('hidden')) renderServices();
+      if (!document.getElementById('view-appointments').classList.contains('hidden')) renderAppointments();
+      if (!document.getElementById('view-owner').classList.contains('hidden')) renderOwnerPanel();
+    }
+
+    function openOwnerAccess() {
+      if (isOwner) return switchTab('owner');
+      document.getElementById('owner-login-error').classList.add('hidden');
+      document.getElementById('owner-login-modal').classList.remove('hidden');
+    }
+
+    function closeOwnerLogin() {
+      document.getElementById('owner-login-modal').classList.add('hidden');
+    }
+
+    async function loginOwner() {
+      const email = document.getElementById('owner-email').value.trim();
+      const password = document.getElementById('owner-password').value;
+      const errEl = document.getElementById('owner-login-error');
+      errEl.classList.add('hidden');
+      if (!supabaseClient) {
+        errEl.textContent = 'Configure o Supabase antes de entrar.';
+        return errEl.classList.remove('hidden');
+      }
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        errEl.textContent = 'E-mail ou senha inválidos.';
+        return errEl.classList.remove('hidden');
+      }
+      const allowed = await checkOwnerRole(data.user);
+      if (!allowed) {
+        await supabaseClient.auth.signOut();
+        errEl.textContent = 'Esta conta não está autorizada em studio_owners.';
+        return errEl.classList.remove('hidden');
+      }
+      ownerUser = data.user;
+      isOwner = true;
+      closeOwnerLogin();
+      await refreshFromCloud();
+      switchTab('owner');
+    }
+
+    async function logoutOwner() {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+      ownerUser = null;
+      isOwner = false;
+      switchTab('menu');
+    }
     function switchTab(tab) {
       ['home', 'services', 'schedule', 'appointments', 'menu', 'owner'].forEach(id => {
         document.getElementById('view-' + id).classList.add('hidden');
@@ -421,7 +548,11 @@
       if (tab === 'home') updateHomeCard();
       if (tab === 'services') renderServices();
       if (tab === 'appointments') renderAppointments();
-      if (tab === 'owner') renderOwnerPanel();
+      if (tab === 'owner') {
+        if (!isOwner) return openOwnerAccess();
+        document.getElementById('owner-email-label').textContent = ownerUser?.email || 'Proprietária';
+        renderOwnerPanel();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -437,11 +568,11 @@
     }
 
     function updateHomeCard() {
-      const todayEl = document.getElementById('today-label');
-      todayEl.textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' });
-      const active = bookings.filter(b => b.status !== 'cancelado');
-      if (active.length) {
-        const last = active[active.length - 1];
+      document.getElementById('today-label').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' });
+      const mine = bookings.filter(b => myBookingIds.includes(b.id) && b.status !== 'cancelado');
+      const pool = mine.length ? mine : bookings.filter(b => b.status !== 'cancelado');
+      if (pool.length) {
+        const last = pool[pool.length - 1];
         document.getElementById('last-booking-title').textContent = last.serviceName;
         document.getElementById('last-booking-sub').textContent = `${last.date.split('-').reverse().join('/')} às ${last.time} • ${last.status}`;
       } else {
@@ -449,6 +580,7 @@
         document.getElementById('last-booking-sub').textContent = 'Toque para agendar seu horário';
       }
     }
+
     function renderCategoryPills() {
       const cats = ['Todos', ...new Set(services.map(s => s.category))];
       document.getElementById('category-pills').innerHTML = cats.map(c => `
@@ -467,7 +599,7 @@
         <div class="p-4 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-11 h-11 rounded-full gold-ring overflow-hidden shrink-0 flex items-center justify-center">
-              <img src="14186.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none';" />
+              <img src="./logo-quadrada.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none';" />
             </div>
             <div class="min-w-0">
               <p class="font-bold text-sm text-charcoal truncate">${s.name}</p>
@@ -486,7 +618,7 @@
     }
 
     function startSchedule(serviceId) {
-      selectedService = services.find(s => s.id === serviceId);
+      selectedService = services.find(s => String(s.id) === String(serviceId));
       selectedTime = null;
       document.getElementById('selected-service-banner').innerHTML = `
         <div><p class="font-bold text-sm">${selectedService.name}</p><p class="text-xs text-muted">${formatMoney(selectedService.price)} • ${selectedService.duration} min</p></div>
@@ -528,9 +660,7 @@
         document.getElementById(period + '-slots').innerHTML = slots.map(t => {
           const busy = isOccupied(selectedDate, t);
           const active = selectedTime === t;
-          if (busy) {
-            return `<button disabled class="py-3 rounded-xl border border-charcoal/10 bg-bg text-muted text-xs line-through">${t}</button>`;
-          }
+          if (busy) return `<button disabled class="py-3 rounded-xl border border-charcoal/10 bg-bg text-muted text-xs line-through">${t}</button>`;
           return `<button onclick="selectTime('${t}')" class="py-3 rounded-xl border text-sm font-semibold ${active ? 'bg-rosebrand text-white border-rosebrand' : 'bg-surface border-rosebrand/40 text-charcoal'}">${t}</button>`;
         }).join('');
       });
@@ -543,12 +673,31 @@
       document.getElementById('booking-form-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    function confirmBooking() {
+    async function confirmBooking() {
       const name = document.getElementById('client-name').value.trim();
       const phone = document.getElementById('client-phone').value.trim();
       if (!selectedTime || !name || !phone) return alert('Preencha seu nome, WhatsApp e escolha um horário.');
-      const b = {
-        id: 'b_' + Date.now(),
+      if (isOccupied(selectedDate, selectedTime)) return alert('Esse horário acabou de ser reservado.');
+
+      const payload = {
+        service_id: selectedService.id,
+        service_name: selectedService.name,
+        price: selectedService.price,
+        booking_date: selectedDate,
+        booking_time: selectedTime,
+        client_name: name,
+        client_phone: phone,
+        status: 'pendente'
+      };
+
+      let savedId = 'b_' + Date.now();
+      if (supabaseClient && dbReady) {
+        const { data, error } = await supabaseClient.from('bookings').insert(payload).select().single();
+        if (!error && data) savedId = data.id;
+      }
+
+      bookings.push({
+        id: savedId,
         serviceId: selectedService.id,
         serviceName: selectedService.name,
         price: selectedService.price,
@@ -557,21 +706,23 @@
         clientName: name,
         clientPhone: phone,
         status: 'pendente'
-      };
-      bookings.push(b);
-      saveData();
-      const msg = encodeURIComponent(`Olá Bruna! Acabei de agendar:\n• Serviço: ${b.serviceName}\n• Data: ${b.date.split('-').reverse().join('/')}\n• Horário: ${b.time}\n• Valor: ${formatMoney(b.price)}\n• Cliente: ${b.clientName}`);
+      });
+      myBookingIds.push(savedId);
+      saveLocal();
+
+      const msg = encodeURIComponent(`Olá Bruna! Acabei de agendar:\n• Serviço: ${selectedService.name}\n• Data: ${selectedDate.split('-').reverse().join('/')}\n• Horário: ${selectedTime}\n• Valor: ${formatMoney(selectedService.price)}\n• Cliente: ${name}`);
       window.open(`https://wa.me/${SALON_WHATSAPP}?text=${msg}`, '_blank');
       switchTab('appointments');
     }
 
     function renderAppointments() {
       const el = document.getElementById('appointments-list');
-      if (!bookings.length) {
+      const mine = isOwner ? bookings : bookings.filter(b => myBookingIds.includes(b.id));
+      if (!mine.length) {
         el.innerHTML = `<div class="bg-surface rounded-2xl p-8 text-center border border-charcoal/5 space-y-2"><p class="font-bold">Nenhum agendamento</p><p class="text-xs text-muted">Escolha um serviço para reservar seu horário.</p><button onclick="switchTab('services')" class="mt-2 px-5 py-2.5 rounded-xl bg-rosebrand text-white text-xs font-bold">Ver serviços</button></div>`;
         return;
       }
-      el.innerHTML = [...bookings].reverse().map(b => `
+      el.innerHTML = [...mine].reverse().map(b => `
         <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 flex justify-between items-center gap-3">
           <div>
             <p class="font-bold text-sm">${b.serviceName}</p>
@@ -581,21 +732,6 @@
           ${b.status === 'pendente' ? `<button onclick="updateStatus('${b.id}','cancelado')" class="text-xs text-red-500 font-semibold">Cancelar</button>` : ''}
         </div>
       `).join('');
-    }
-
-    function openOwnerPin() {
-      document.getElementById('pin-input').value = '';
-      document.getElementById('pin-error').classList.add('hidden');
-      document.getElementById('pin-modal').classList.remove('hidden');
-    }
-    function closePinModal() { document.getElementById('pin-modal').classList.add('hidden'); }
-    function verifyPin() {
-      if (document.getElementById('pin-input').value === OWNER_PIN) {
-        closePinModal();
-        switchTab('owner');
-      } else {
-        document.getElementById('pin-error').classList.remove('hidden');
-      }
     }
 
     function setOwnerTab(t) {
@@ -632,32 +768,47 @@
       `).join('');
     }
 
-    function updateStatus(id, status) {
-      const b = bookings.find(x => x.id === id);
-      if (b) { b.status = status; saveData(); renderAppointments(); renderOwnerPanel(); }
+    async function updateStatus(id, status) {
+      if (supabaseClient && dbReady) {
+        await supabaseClient.from('bookings').update({ status }).eq('id', id);
+      }
+      const b = bookings.find(x => String(x.id) === String(id));
+      if (b) { b.status = status; saveLocal(); renderAppointments(); renderOwnerPanel(); }
     }
 
-    function addService() {
+    async function addService() {
       const name = document.getElementById('new-srv-name').value.trim();
       const price = Number(document.getElementById('new-srv-price').value);
       const duration = Number(document.getElementById('new-srv-dur').value);
       const category = document.getElementById('new-srv-cat').value;
       if (!name || !price || !duration) return alert('Preencha nome, preço e duração.');
-      services.push({ id: 's_' + Date.now(), name, price, duration, category, desc: '' });
-      saveData();
+
+      let id = 's_' + Date.now();
+      if (supabaseClient && dbReady) {
+        const { data } = await supabaseClient.from('services').insert({
+          name, category, price, duration_min: duration, description: ''
+        }).select().single();
+        if (data) id = data.id;
+      }
+      services.push({ id, name, price, duration, category, desc: '' });
+      saveLocal();
       document.getElementById('new-srv-name').value = '';
       document.getElementById('new-srv-price').value = '';
       document.getElementById('new-srv-dur').value = '';
       renderOwnerPanel();
     }
 
-    function deleteService(id) {
-      services = services.filter(s => s.id !== id);
-      saveData();
+    async function deleteService(id) {
+      if (supabaseClient && dbReady) {
+        await supabaseClient.from('services').delete().eq('id', id);
+      }
+      services = services.filter(s => String(s.id) !== String(id));
+      saveLocal();
       renderOwnerPanel();
     }
 
     updateHomeCard();
+    refreshFromCloud();
   </script>
 </body>
 </html>
