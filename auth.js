@@ -144,5 +144,54 @@ async function trocarSenha(novaSenha) {
 
   if (error) throw error;
   return true;
+  // 9. CRIAR NOVO AGENDAMENTO (Salva direto no Supabase)
+async function criarAgendamento({ servico, preco, data, hora, observacoes }) {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  if (!user) throw new Error('Faça login para agendar um horário.');
+
+  const { data: agendamento, error } = await supabaseClient
+    .from('appointments')
+    .insert({
+      user_id: user.id,
+      service_name: servico,
+      price: preco || 0,
+      appointment_date: data, // formato YYYY-MM-DD
+      appointment_time: hora, // formato HH:MM
+      status: 'agendado',
+      notes: observacoes || ''
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return agendamento;
+}
+
+// 10. LISTAR HISTÓRICO DE AGENDAMENTOS DO CLIENTE LOGADO
+async function carregarAgendamentos() {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  if (!user) return [];
+
+  const { data, error } = await supabaseClient
+    .from('appointments')
+    .select('*')
+    .eq('user_id', user.id)
+    .order('appointment_date', { ascending: false })
+    .order('appointment_time', { ascending: false });
+
+  if (error) throw error;
+  return data;
+}
+
+// 11. CANCELAR AGENDAMENTO
+async function cancelarAgendamento(agendamentoId) {
+  const { error } = await supabaseClient
+    .from('appointments')
+    .update({ status: 'cancelado' })
+    .eq('id', agendamentoId);
+
+  if (error) throw error;
+  return true;
+}
 }
 }
