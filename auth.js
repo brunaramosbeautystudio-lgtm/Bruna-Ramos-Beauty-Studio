@@ -1,0 +1,77 @@
+// 1. INICIALIZAÇÃO DO SUPABASE
+const SUPABASE_URL = 'https://bxomaaaxluoiilkpyhup.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_TSSvJmmbyg7zUfagVC9Y3A_fk1HzNtZ';
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// Helper para limpar CPF ou telefone (deixa só números)
+function onlyNumbers(str) {
+  return (str || '').replace(/\D/g, '');
+}
+
+// 2. LOGIN INTELIGENTE (Aceita E-mail, Telefone ou CPF no mesmo campo)
+async function loginInteligente(identificador, senha) {
+  const input = identificador.trim();
+  let emailParaLogin = input;
+
+  // Se NÃO tiver "@", o usuário digitou CPF ou Telefone
+  if (!input.includes('@')) {
+    const { data: emailEncontrado, error: rpcError } = await supabaseClient
+      .rpc('get_email_by_identifier', { identifier: input });
+
+    if (rpcError) {
+      throw new Error('Erro ao verificar cadastro. Tente novamente.');
+    }
+
+    if (!emailEncontrado) {
+      throw new Error('CPF ou telefone não encontrado.');
+    }
+
+    emailParaLogin = emailEncontrado;
+  }
+
+  // Faz o login oficial no Supabase Auth usando o e-mail resolvido
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: emailParaLogin,
+    password: senha,
+  });
+
+  if (error) {
+    throw new Error('Credenciais inválidas. Verifique seus dados e senha.');
+  }
+
+  return data.user;
+}
+
+// 3. CADASTRO DE NOVO CLIENTE (Cria conta + salva perfil no banco)
+async function cadastrarCliente({ nome, email, telefone, cpf, senha }) {
+  const { data: authData, error: authError } = await supabaseClient.auth.signUp({
+    email: email.trim().toLowerCase(),
+    password: senha,
+  });
+
+  if (authError) throw authError;
+
+  const user = authData.user;
+  if (!user) throw new Error('Não foi possível criar o usuário.');
+
+  const { error: profileError } = await supabaseClient
+    .from('profiles')
+    .insert({
+      id: user.id,
+      email: email.trim().toLowerCase(),
+      full_name: nome.trim(),
+      phone: onlyNumbers(telefone),
+      cpf: onlyNumbers(cpf),
+      preferences: {}
+    });
+
+  if (profileError) throw profileError;
+
+  return user;
+}
+
+// 4. LOGOUT
+async function sair() {
+  await supabaseClient.auth.signOut();
+}
