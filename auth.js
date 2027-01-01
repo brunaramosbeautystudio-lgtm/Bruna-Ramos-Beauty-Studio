@@ -74,4 +74,75 @@ async function cadastrarCliente({ nome, email, telefone, cpf, senha }) {
 // 4. LOGOUT
 async function sair() {
   await supabaseClient.auth.signOut();
+  // 5. BUSCAR PERFIL DO CLIENTE LOGADO (Dados + Endereço + Preferências)
+async function carregarPerfil() {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  if (!user) return null;
+
+  const { data, error } = await supabaseClient
+    .from('profiles')
+    .select('*')
+    .eq('id', user.id)
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+// 6. ATUALIZAR PERFIL E ENDEREÇO
+async function atualizarPerfil(dados) {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  if (!user) throw new Error('Usuário não está logado.');
+
+  const { error } = await supabaseClient
+    .from('profiles')
+    .update({
+      full_name: dados.nome,
+      phone: onlyNumbers(dados.telefone),
+      cpf: onlyNumbers(dados.cpf),
+      cep: onlyNumbers(dados.cep),
+      street: dados.rua,
+      number: dados.numero,
+      complement: dados.complemento,
+      neighborhood: dados.bairro,
+      city: dados.cidade,
+      state: dados.estado,
+      updated_at: new Date().toISOString()
+    })
+    .eq('id', user.id);
+
+  if (error) throw error;
+  return true;
+}
+
+// 7. SALVAR PREFERÊNCIAS PERSONALIZÁVEIS DO CLIENTE
+async function salvarPreferencias(preferenciasObj) {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  if (!user) throw new Error('Usuário não está logado.');
+
+  const { error } = await supabaseClient
+    .from('profiles')
+    .update({
+      preferences: preferenciasObj,
+      updated_at: new Date().toISOString()
+    })
+    .eq('id', user.id);
+
+  if (error) throw error;
+  return true;
+}
+
+// 8. TROCAR SENHA
+async function trocarSenha(novaSenha) {
+  if (!novaSenha || novaSenha.length < 6) {
+    throw new Error('A nova senha precisa ter pelo menos 6 caracteres.');
+  }
+
+  const { error } = await supabaseClient.auth.updateUser({
+    password: novaSenha
+  });
+
+  if (error) throw error;
+  return true;
+}
 }
