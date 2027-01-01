@@ -256,5 +256,72 @@ window.atualizarPerfil = atualizarPerfil;
 window.sair = sair;
 window.trocarSenha = trocarSenha;
 window.criarAgendamento = criarAgendamento;
+// Salva um novo agendamento no Supabase
+async function criarAgendamentoSupabase({ serviceName, servicePrice, date, time, notes = '' }) {
+  const { data: { user } } = await client.auth.getUser();
+  if (!user) throw new Error('Faça login para agendar.');
+
+  const { data: profile } = await client
+    .from('profiles')
+    .select('full_name, phone')
+    .eq('id', user.id)
+    .single();
+
+  const { data, error } = await client
+    .from('appointments')
+    .insert({
+      client_id: user.id,
+      client_name: profile?.full_name || user.email,
+      client_phone: profile?.phone || '',
+      service_name: serviceName,
+      service_price: servicePrice,
+      appointment_date: date,
+      appointment_time: time,
+      notes
+    })
+    .select()
+    .single();
+
+  if (error) throw new Error('Erro ao salvar agendamento: ' + error.message);
+  return data;
+}
+
+// Lista os agendamentos da cliente logada
+async function listarMeusAgendamentos() {
+  const { data: { user } } = await client.auth.getUser();
+  if (!user) return [];
+
+  const { data, error } = await client
+    .from('appointments')
+    .select('*')
+    .eq('client_id', user.id)
+    .order('appointment_date', { ascending: false })
+    .order('appointment_time', { ascending: false });
+
+  if (error) throw new Error('Erro ao carregar agendamentos: ' + error.message);
+  return data || [];
+}
+
+// Lista TODOS os agendamentos (para o Painel da Dona)
+async function listarTodosAgendamentosDona() {
+  const { data, error } = await client
+    .from('appointments')
+    .select('*')
+    .order('appointment_date', { ascending: true })
+    .order('appointment_time', { ascending: true });
+
+  if (error) throw new Error('Erro ao carregar agenda do estúdio: ' + error.message);
+  return data || [];
+}
+
+// Atualiza o status (ex.: cancelar ou concluir)
+async function atualizarStatusAgendamento(id, novoStatus) {
+  const { error } = await client
+    .from('appointments')
+    .update({ status: novoStatus })
+    .eq('id', id);
+
+  if (error) throw new Error('Erro ao atualizar status: ' + error.message);
+}
 window.carregarAgendamentos = carregarAgendamentos;
 window.cancelarAgendamento = cancelarAgendamento;
