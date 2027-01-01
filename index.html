@@ -514,15 +514,15 @@
           }));
         }
 
-        const bkRes = await supabaseClient.from('bookings').select('*').order('booking_date', { ascending: true });
+        const bkRes = await supabaseClient.from('appointments').select('*').order('appointment_date', { ascending: true });
         if (!bkRes.error && Array.isArray(bkRes.data)) {
           bookings = bkRes.data.map(r => ({
             id: r.id,
             serviceId: r.service_id,
             serviceName: r.service_name,
             price: Number(r.price || 0),
-            date: r.booking_date,
-            time: r.booking_time,
+            date: r.appointment_date,
+time: r.appointment_time,
             clientName: r.client_name,
             clientPhone: r.client_phone,
             status: r.status || 'pendente'
