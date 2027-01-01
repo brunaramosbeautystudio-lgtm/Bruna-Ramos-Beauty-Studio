@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Bruna Ramos Beauty Studio — Agendamento</title>
+  <title>Bruna Ramos Beauty Studio - Agendamento</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#B76E79" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -68,8 +68,8 @@
       animation: fadeIn 0.2s ease-out;
     }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; translateY(6px); }
+      to { opacity: 1; translateY(0); }
     }
   </style>
 </head>
@@ -104,13 +104,13 @@
             <p id="last-booking-sub" class="text-xs text-muted truncate">Toque para agendar seu horário</p>
           </div>
         </div>
-        <span class="w-8 h-8 rounded-full bg-bg flex items-center justify-center text-rosebrand font-bold shrink-0">&rsaquo;</span>
+        <span class="text-rosebrand font-bold text-lg shrink-0">&rsaquo;</span>
       </div>
     </div>
 
     <!-- Banner Hero -->
     <div class="brand-frame rounded-2xl overflow-hidden shadow-md cursor-pointer" onclick="switchTab('services')">
-      <img src="./logo-banner.png" alt="Bruna Ramos Beauty Studio" class="w-full h-48 object-cover" onerror="this.parentElement.innerHTML='<div class=\'p-10 text-center\'><p class=\'font-serif text-gold text-2xl font-bold\'>Bruna Ramos</p><p class=\'text-white/80 text-xs tracking-[0.25em] mt-1\'>BEAUTY STUDIO</p></div>';" />
+      <img src="./logo-banner.png" alt="Bruna Ramos Beauty Studio" class="w-full h-48 object-cover" onerror="this.parentElement.innerHTML='<div class=\'p-10 text-center\'><span class=\'text-rosebrand text-xl font-bold\'>&rsaquo;</span></div>'" />
     </div>
 
     <!-- Unidade / Salão -->
@@ -134,11 +134,10 @@
       Agendar horário agora
     </button>
   </section>
-
   <!-- TELA: SERVIÇOS -->
   <section id="view-services" class="hidden pb-6 fade-in">
     <div class="relative brand-frame h-44 overflow-hidden">
-      <img src="./logo-banner.png" alt="Banner" class="w-full h-full object-cover opacity-80" onerror="this.style.display='none';" />
+      <img src="./logo-banner.png" alt="Banner" class="w-full h-full object-cover opacity-80" onerror="this.style.display='none'" />
       <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20 flex flex-col justify-between p-4">
         <div class="flex items-center justify-between">
           <button onclick="switchTab('home')" class="w-9 h-9 rounded-full bg-white text-charcoal font-bold flex items-center justify-center">&lsaquo;</button>
@@ -150,69 +149,6 @@
         </div>
       </div>
     </div>
-
-    <div class="bg-surface border-b border-charcoal/10 flex text-xs uppercase tracking-wide sticky top-0 z-10">
-      <button onclick="setServiceSubTab('lista')" id="subtab-lista" class="flex-1 py-3.5 tab-active">Serviços</button>
-      <button onclick="setServiceSubTab('detalhes')" id="subtab-detalhes" class="flex-1 py-3.5 text-muted font-medium">Detalhes</button>
-      <button onclick="setServiceSubTab('avaliacoes')" id="subtab-avaliacoes" class="flex-1 py-3.5 text-muted font-medium">Avaliações</button>
-    </div>
-
-    <div id="service-sub-lista" class="px-4 pt-4 space-y-4">
-      <input id="service-search" type="text" oninput="renderServices()" placeholder="Pesquisar serviço..." class="w-full bg-surface border border-charcoal/10 rounded-xl px-4 py-3.5 text-sm outline-none focus:border-rosebrand" />
-      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="category-pills"></div>
-      <div id="services-list" class="divide-y divide-charcoal/10 bg-surface rounded-2xl border border-charcoal/5 overflow-hidden"></div>
-    </div>
-
-    <div id="service-sub-detalhes" class="hidden px-4 pt-4 space-y-4">
-      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-3">
-        <h3 class="font-bold text-base">Horário de atendimento</h3>
-        <div id="hours-display" class="space-y-1.5 text-sm"></div>
-      </div>
-      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2">
-        <h3 class="font-bold text-base">Endereço</h3>
-        <p class="text-sm text-muted">Rua Luigi Caruso, 16 - Jd São Noberto</p>
-      </div>
-      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2">
-        <h3 class="font-bold text-base">Formas de pagamento</h3>
-        <div class="flex flex-wrap gap-2 text-xs font-medium">
-          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">PIX</span>
-          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">Dinheiro</span>
-          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">Cartão de Crédito</span>
-          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">Cartão de Débito</span>
-        </div>
-      </div>
-      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2">
-        <h3 class="font-bold text-base">Contato</h3>
-        <a href="https://wa.me/5511964972025" target="_blank" rel="noopener" class="block text-sm text-rosebrand font-semibold">WhatsApp: (11) 96497-2025</a>
-        <a href="https://instagram.com/brunaramoscabeleireira" target="_blank" rel="noopener" class="block text-sm text-rosebrand font-semibold">Instagram: @brunaramoscabeleireira</a>
-      </div>
-    </div>
-
-    <div id="service-sub-avaliacoes" class="hidden px-4 pt-4 space-y-3">
-      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5">
-        <p class="font-bold text-sm">Mariana S.</p>
-        <p class="text-gold text-sm">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
-        <p class="text-xs text-muted mt-1">Atendimento impecável, super cuidadosa com o cabelo e as unhas!</p>
-      </div>
-      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5">
-        <p class="font-bold text-sm">Camila R.</p>
-        <p class="text-gold text-sm">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
-        <p class="text-xs text-muted mt-1">Amei a escova e o combo de manicure e pedicure. Super pontual.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- TELA: DATA E HORÁRIO -->
-  <section id="view-schedule" class="hidden px-4 pt-4 pb-6 space-y-5 fade-in">
-    <div class="flex items-center justify-between">
-      <button onclick="switchTab('services')" class="w-10 h-10 rounded-full bg-surface border border-charcoal/10 font-bold text-lg flex items-center justify-center">&lsaquo;</button>
-      <p id="schedule-month" class="font-bold text-base capitalize"></p>
-      <div class="w-10"></div>
-    </div>
-
-    <div id="selected-service-banner" class="bg-surface rounded-2xl p-3.5 border border-rosebrand/30 flex items-center justify-between"></div>
-    <div id="day-strip" class="grid grid-cols-7 gap-1.5 text-center"></div>
-
     <div class="space-y-4">
       <div>
         <div class="flex items-center justify-between mb-2">
@@ -232,8 +168,8 @@
 
     <div id="booking-form-card" class="hidden bg-surface rounded-2xl p-4 border border-charcoal/10 space-y-3.5">
       <h3 class="font-bold text-base">Seus dados para confirmar</h3>
-      <input id="client-name" type="text" placeholder="Seu nome completo" class="w-full min-h-[52px] bg-bg border border-charcoal/10 rounded-xl px-4 text-sm outline-none focus:border-rosebrand" />
-      <input id="client-phone" type="tel" placeholder="Seu WhatsApp (ex: 11 99999-9999)" class="w-full min-h-[52px] bg-bg border border-charcoal/10 rounded-xl px-4 text-sm outline-none focus:border-rosebrand" />
+      <input id="client-name" type="text" placeholder="Seu nome completo" class="w-full min-h-[52px] bg-bg border border-charcoal/15 rounded-xl px-4 text-sm outline-none focus:border-rosebrand" />
+      <input id="client-phone" type="tel" placeholder="Seu WhatsApp (ex: 11 99999-9999)" class="w-full min-h-[52px] bg-bg border border-charcoal/15 rounded-xl px-4 text-sm outline-none focus:border-rosebrand" />
       <button onclick="confirmBooking()" class="w-full min-h-[54px] bg-rosebrand text-white font-bold rounded-xl text-base">
         Confirmar agendamento
       </button>
@@ -241,7 +177,7 @@
   </section>
 
   <!-- TELA: AGENDAMENTOS -->
-  <section id="view-appointments" class="hidden px-4 pt-6 pb-6 space-y-4 fade-in">
+  <section id="view-appointments" class="hidden px-4 pt-5 pb-6 space-y-4 fade-in">
     <div class="flex items-center justify-between">
       <h1 class="text-2xl font-bold">Agendamentos</h1>
       <button onclick="refreshFromCloud()" class="text-xs font-semibold text-rosebrand">Atualizar</button>
@@ -250,7 +186,7 @@
   </section>
 
   <!-- TELA: MENU -->
-  <section id="view-menu" class="hidden px-4 pt-6 pb-6 space-y-4 fade-in">
+  <section id="view-menu" class="hidden px-4 pt-5 pb-6 space-y-4 fade-in">
     <div class="flex items-center gap-3.5 pb-3 border-b border-charcoal/10">
       <div class="w-14 h-14 rounded-full gold-ring flex items-center justify-center overflow-hidden shrink-0">
         <img src="./logo-quadrada.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
@@ -264,12 +200,12 @@
 
     <div class="bg-surface rounded-2xl border border-charcoal/5 divide-y divide-charcoal/10 overflow-hidden">
       <button onclick="abrirModalCliente()" class="w-full px-4 py-4 flex items-center justify-between text-left">
-  <div>
-    <p class="font-bold text-sm text-charcoal">Minha Conta / Login</p>
-    <p id="client-session-label" class="text-xs text-muted">Entre com e-mail, telefone ou CPF</p>
-  </div>
-  <span class="text-rosebrand text-lg font-bold">&rsaquo;</span>
-</button>
+        <div>
+          <p class="font-bold text-sm text-charcoal">Minha Conta / Login</p>
+          <p id="client-session-label" class="text-xs text-muted">Entre com e-mail, telefone ou CPF</p>
+        </div>
+        <span class="text-rosebrand text-lg font-bold">&rsaquo;</span>
+      </button>
       <button onclick="openOwnerAccess()" class="w-full px-4 py-4 flex items-center justify-between text-left">
         <div>
           <p class="font-bold text-sm text-rosebrand">Painel da Dona (Área Restrita)</p>
@@ -296,11 +232,12 @@
         <p class="text-xs text-muted">Rua Luigi Caruso, 16 - Jd São Noberto</p>
       </div>
     </div>
+
     <p class="text-center text-xs text-muted pt-2">Bruna Ramos Beauty Studio • Supabase + PWA</p>
   </section>
 
   <!-- TELA: PAINEL DA DONA -->
-  <section id="view-owner" class="hidden px-4 pt-6 pb-6 space-y-4 fade-in">
+  <section id="view-owner" class="hidden px-4 pt-5 pb-6 space-y-4 fade-in">
     <div class="flex items-center justify-between">
       <div>
         <h1 class="text-xl font-bold">Painel da Dona</h1>
@@ -326,16 +263,15 @@
     </div>
 
     <div id="owner-agenda-panel" class="space-y-3"></div>
-
     <div id="owner-servicos-panel" class="hidden space-y-3">
       <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2.5">
         <h3 class="font-bold text-sm">Adicionar novo serviço</h3>
-        <input id="new-srv-name" type="text" placeholder="Nome (ex: Escova modelada)" class="w-full min-h-[46px] bg-bg rounded-xl px-3 text-sm border border-charcoal/10" />
+        <input id="new-srv-name" type="text" placeholder="Nome (ex: Escova modelada)" class="w-full min-h-[46px] bg-bg border border-charcoal/10 rounded-xl px-3 text-sm" />
         <div class="grid grid-cols-2 gap-2">
-          <input id="new-srv-price" type="number" placeholder="Preço (R$)" class="w-full min-h-[46px] bg-bg rounded-xl px-3 text-sm border border-charcoal/10" />
-          <input id="new-srv-dur" type="number" placeholder="Minutos" class="w-full min-h-[46px] bg-bg rounded-xl px-3 text-sm border border-charcoal/10" />
+          <input id="new-srv-price" type="number" placeholder="Preço (R$)" class="w-full min-h-[46px] bg-bg border border-charcoal/10 rounded-xl px-3 text-sm" />
+          <input id="new-srv-dur" type="number" placeholder="Minutos" class="w-full min-h-[46px] bg-bg border border-charcoal/10 rounded-xl px-3 text-sm" />
         </div>
-        <select id="new-srv-cat" class="w-full min-h-[46px] bg-bg rounded-xl px-3 text-sm border border-charcoal/10">
+        <select id="new-srv-cat" class="w-full min-h-[46px] bg-bg border border-charcoal/10 rounded-xl px-3 text-sm">
           <option value="Cabelo">Cabelo</option>
           <option value="Pedicure / Unhas">Pedicure / Unhas</option>
           <option value="Combos">Combos</option>
@@ -360,46 +296,48 @@
       </div>
     </div>
   </div>
-<!-- MODAL: LOGIN E CADASTRO DO CLIENTE -->
-<div id="client-auth-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-  <div class="bg-surface rounded-2xl p-5 w-full max-w-xs space-y-3.5">
-    <h3 id="client-auth-title" class="font-bold text-lg text-center">Entrar na sua conta</h3>
-    <p class="text-xs text-muted text-center">Use seu e-mail, telefone ou CPF</p>
 
-    <div id="client-signup-fields" class="hidden space-y-2.5">
-      <input id="client-signup-name" type="text" placeholder="Seu nome completo" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
-      <input id="client-signup-phone" type="tel" placeholder="WhatsApp (só números)" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
-      <input id="client-signup-cpf" type="text" placeholder="CPF (só números)" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
+  <!-- MODAL: LOGIN E CADASTRO DO CLIENTE -->
+  <div id="client-auth-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-surface rounded-2xl p-5 w-full max-w-xs space-y-3.5">
+      <h3 id="client-auth-title" class="font-bold text-lg text-center">Entrar na sua conta</h3>
+      <p class="text-xs text-muted text-center">Use seu e-mail, telefone ou CPF</p>
+
+      <div id="client-signup-fields" class="hidden space-y-2.5">
+        <input id="client-signup-name" type="text" placeholder="Seu nome completo" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
+        <input id="client-signup-phone" type="tel" placeholder="WhatsApp (só números)" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
+        <input id="client-signup-cpf" type="text" placeholder="CPF (só números)" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
+      </div>
+
+      <input id="client-auth-identifier" type="text" placeholder="E-mail, telefone ou CPF" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
+      <input id="client-auth-password" type="password" placeholder="Senha" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
+
+      <p id="client-auth-error" class="hidden text-xs text-red-600 text-center font-medium"></p>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="fecharModalCliente()" class="py-3 rounded-xl bg-bg font-semibold text-sm">Cancelar</button>
+        <button id="client-auth-submit" onclick="enviarAuthCliente()" class="py-3 rounded-xl bg-rosebrand text-white font-bold text-sm">Entrar</button>
+      </div>
+
+      <button onclick="alternarModoAuth()" id="client-auth-toggle" class="w-full text-xs text-rosebrand font-semibold pt-1">
+        Não tem conta? Cadastre-se
+      </button>
     </div>
-
-    <input id="client-auth-identifier" type="text" placeholder="E-mail, telefone ou CPF" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
-    <input id="client-auth-password" type="password" placeholder="Senha" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
-
-    <p id="client-auth-error" class="hidden text-xs text-red-600 text-center font-medium"></p>
-
-    <div class="grid grid-cols-2 gap-2 pt-1">
-      <button onclick="fecharModalCliente()" class="py-3 rounded-xl bg-bg font-semibold text-sm">Cancelar</button>
-      <button id="client-auth-submit" onclick="enviarAuthCliente()" class="py-3 rounded-xl bg-rosebrand text-white font-bold text-sm">Entrar</button>
-    </div>
-
-    <button onclick="alternarModoAuth()" id="client-auth-toggle" class="w-full text-xs text-rosebrand font-semibold pt-1">
-      Não tem conta? Cadastre-se
-    </button>
   </div>
-</div>
+
   <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
   <nav class="bottom-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-surface border-t border-charcoal/10 flex z-40">
     <button onclick="switchTab('home')" id="nav-home" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-rosebrand">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M4 10v10a1 1 0 001 1h5m4 0h5a1 1 0 001-1V10" /></svg>
       <span class="text-[11px] font-semibold">Início</span>
     </button>
     <button onclick="switchTab('appointments')" id="nav-appointments" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-muted">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" /></svg>
       <span class="text-[11px] font-medium">Agendamentos</span>
     </button>
     <button onclick="switchTab('menu')" id="nav-menu" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-muted">
       <div class="w-5 h-5 rounded-full overflow-hidden border border-gold">
-        <img src="./logo-quadrada.png" alt="Menu" class="w-full h-full object-cover" onerror="this.style.display='none';" />
+        <img src="./logo-quadrada.png" alt="Menu" class="w-full h-full object-cover" onerror="this.style.display='none'" />
       </div>
       <span class="text-[11px] font-medium">Menu</span>
     </button>
@@ -416,7 +354,7 @@
       { id: 's1', name: 'Corte + escova', category: 'Cabelo', price: 90, duration: 90, desc: 'Corte personalizado e finalização com escova.' },
       { id: 's2', name: 'Coloração', category: 'Cabelo', price: 180, duration: 150, desc: 'Cor e brilho com atendimento personalizado.' },
       { id: 's3', name: 'Manicure', category: 'Pedicure / Unhas', price: 40, duration: 60, desc: 'Cuidado completo para suas unhas.' },
-      { id: 's4', name: 'Pedicure', category: 'Pedicure / Unhas', price: 45, duration: 60, desc: 'Um momento de cuidado para os seus pés.' },
+      { id: 's4', name: 'Pedicure / Unhas', category: 'Pedicure / Unhas', price: 45, duration: 60, desc: 'Um momento de cuidado para os seus pés.' },
       { id: 's5', name: 'Combo beleza', category: 'Combos', price: 115, duration: 150, desc: 'Manicure e pedicure para sair renovada.' }
     ];
 
@@ -513,7 +451,7 @@
         saveLocal();
       } catch (e) {
         dbReady = false;
-        setBanner('Esquema do Supabase ainda não aplicado ou sem conexão: exibindo agenda local.');
+        setBanner('Esquema do Supabase ainda não aplicado ou sem conexão; exibindo agenda local.');
       }
       updateHomeCard();
       if (!document.getElementById('view-services').classList.contains('hidden')) renderServices();
@@ -564,6 +502,7 @@
       isOwner = false;
       switchTab('menu');
     }
+
     function switchTab(tab) {
       ['home', 'services', 'schedule', 'appointments', 'menu', 'owner'].forEach(id => {
         document.getElementById('view-' + id).classList.add('hidden');
@@ -579,26 +518,26 @@
       document.getElementById('nav-' + activeNav).classList.add('text-rosebrand');
       document.getElementById('nav-' + activeNav).classList.remove('text-muted');
 
-      if (tab === 'home') updateHomeCard();
-      if (tab === 'services') renderServices();
-      if (tab === 'appointments') renderAppointments();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       if (tab === 'owner') {
         if (!isOwner) return openOwnerAccess();
         document.getElementById('owner-email-label').textContent = ownerUser?.email || 'Proprietária';
         renderOwnerPanel();
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tab === 'home') updateHomeCard();
+      if (tab === 'services') renderServices();
+      if (tab === 'appointments') renderAppointments();
     }
 
     function setServiceSubTab(sub) {
       ['lista', 'detalhes', 'avaliacoes'].forEach(s => {
         document.getElementById('service-sub-' + s).classList.add('hidden');
         document.getElementById('subtab-' + s).classList.remove('tab-active');
-        document.getElementById('subtab-' + s).classList.add('text-muted');
+        document.getElementById('subtab-' + s).classList.add('text-muted', 'font-medium');
       });
       document.getElementById('service-sub-' + sub).classList.remove('hidden');
       document.getElementById('subtab-' + sub).classList.add('tab-active');
-      document.getElementById('subtab-' + sub).classList.remove('text-muted');
+      document.getElementById('subtab-' + sub).classList.remove('text-muted', 'font-medium');
     }
 
     function updateHomeCard() {
@@ -617,9 +556,14 @@
 
     function renderCategoryPills() {
       const cats = ['Todos', ...new Set(services.map(s => s.category))];
-      document.getElementById('category-pills').innerHTML = cats.map(c => `
-        <button onclick="selectedCategory='${c}'; renderServices();" class="px-4 py-2 rounded-full border text-xs font-semibold whitespace-nowrap ${selectedCategory === c ? 'pill-active' : 'bg-surface border-charcoal/15 text-charcoal'}">${c}</button>
-      `).join('');
+      document.getElementById('category-pills').innerHTML = cats.map(c =>
+        `<button onclick="selectCategory('${c}')" class="px-4 py-2 rounded-full border text-xs font-semibold whitespace-nowrap ${selectedCategory === c ? 'pill-active' : 'bg-surface border-charcoal/15 text-charcoal'}">${c}</button>`
+      ).join('');
+    }
+
+    function selectCategory(c) {
+      selectedCategory = c;
+      renderServices();
     }
 
     function renderServices() {
@@ -632,8 +576,8 @@
       document.getElementById('services-list').innerHTML = list.map(s => `
         <div class="p-4 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-11 h-11 rounded-full gold-ring overflow-hidden shrink-0 flex items-center justify-center">
-              <img src="./logo-quadrada.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none';" />
+            <div class="w-11 h-11 rounded-full gold-ring flex items-center justify-center overflow-hidden shrink-0">
+              <img src="./logo-quadrada.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none'" />
             </div>
             <div class="min-w-0">
               <p class="font-bold text-sm text-charcoal truncate">${s.name}</p>
@@ -646,9 +590,9 @@
       `).join('') || '<p class="p-6 text-center text-sm text-muted">Nenhum serviço encontrado.</p>';
 
       const days = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
-      document.getElementById('hours-display').innerHTML = days.map(d => `
-        <div class="flex justify-between py-1 border-b border-charcoal/5 last:border-0"><span>${d}</span><span class="font-medium">09:00 - 19:00</span></div>
-      `).join('');
+      document.getElementById('hours-display').innerHTML = days.map(d =>
+        `<div class="flex justify-between py-1 border-b border-charcoal/5 last:border-0"><span>${d}</span><span class="font-medium">09:00 - 19:00</span></div>`
+      ).join('');
     }
 
     function startSchedule(serviceId) {
@@ -658,9 +602,9 @@
         <div><p class="font-bold text-sm">${selectedService.name}</p><p class="text-xs text-muted">${formatMoney(selectedService.price)} • ${selectedService.duration} min</p></div>
         <button onclick="switchTab('services')" class="text-xs text-rosebrand font-bold">Trocar</button>
       `;
-      document.getElementById('booking-form-card').classList.add('hidden');
       renderDayStrip();
       renderTimeSlots();
+      document.getElementById('booking-form-card').classList.add('hidden');
       switchTab('schedule');
     }
 
@@ -674,28 +618,35 @@
         const iso = d.toISOString().split('T')[0];
         const wd = d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
         const active = iso === selectedDate;
-        html += `<button onclick="selectedDate='${iso}'; selectedTime=null; renderDayStrip(); renderTimeSlots();" class="py-2 rounded-xl flex flex-col items-center gap-1 ${active ? 'bg-rosebrand text-white' : 'bg-surface border border-charcoal/10'}">
-          <span class="text-[10px] capitalize opacity-80">${wd}</span>
+        html += `<button onclick="selectDate('${iso}')" class="py-2 rounded-xl flex flex-col items-center gap-1 ${active ? 'bg-rosebrand text-white' : 'bg-surface border border-charcoal/10'}">
+          <span class="text-[10px] opacity-80">${wd}</span>
           <span class="text-sm font-bold">${d.getDate()}</span>
         </button>`;
       }
       document.getElementById('day-strip').innerHTML = html;
     }
 
-    function isOccupied(date, time) {
+    function selectDate(iso) {
+      selectedDate = iso;
+      selectedTime = null;
+      renderDayStrip();
+      renderTimeSlots();
+    }
+
+    function isSlotOccupied(date, time) {
       return bookings.some(b => b.date === date && b.time === time && b.status !== 'cancelado');
     }
 
     function renderTimeSlots() {
       ['morning', 'afternoon'].forEach(period => {
         const slots = TIME_SLOTS[period];
-        const avail = slots.filter(t => !isOccupied(selectedDate, t));
+        const avail = slots.filter(t => !isSlotOccupied(selectedDate, t));
         document.getElementById(period + '-count').textContent = `${avail.length} disponíveis`;
         document.getElementById(period + '-slots').innerHTML = slots.map(t => {
-          const busy = isOccupied(selectedDate, t);
+          const busy = isSlotOccupied(selectedDate, t);
           const active = selectedTime === t;
           if (busy) return `<button disabled class="py-3 rounded-xl border border-charcoal/10 bg-bg text-muted text-xs line-through">${t}</button>`;
-          return `<button onclick="selectTime('${t}')" class="py-3 rounded-xl border text-sm font-semibold ${active ? 'bg-rosebrand text-white border-rosebrand' : 'bg-surface border-rosebrand/40 text-charcoal'}">${t}</button>`;
+          return `<button onclick="selectTime('${t}')" class="py-3 rounded-xl border text-xs font-semibold ${active ? 'bg-rosebrand text-white border-rosebrand' : 'bg-surface border-rosebrand/40 text-charcoal'}">${t}</button>`;
         }).join('');
       });
     }
@@ -711,7 +662,7 @@
       const name = document.getElementById('client-name').value.trim();
       const phone = document.getElementById('client-phone').value.trim();
       if (!selectedTime || !name || !phone) return alert('Preencha seu nome, WhatsApp e escolha um horário.');
-      if (isOccupied(selectedDate, selectedTime)) return alert('Esse horário acabou de ser reservado.');
+      if (isSlotOccupied(selectedDate, selectedTime)) return alert('Esse horário acabou de ser reservado.');
 
       const payload = {
         service_id: selectedService.id,
@@ -767,7 +718,6 @@
         </div>
       `).join('');
     }
-
     function setOwnerTab(t) {
       document.getElementById('owner-agenda-panel').classList.toggle('hidden', t !== 'agenda');
       document.getElementById('owner-servicos-panel').classList.toggle('hidden', t !== 'servicos');
@@ -840,6 +790,7 @@
       saveLocal();
       renderOwnerPanel();
     }
+
     // --- AUTENTICAÇÃO INTELIGENTE DO CLIENTE ---
     let modoCadastro = false;
     let clientUser = null;
@@ -903,8 +854,71 @@
         errEl.classList.remove('hidden');
       }
     }
+
     updateHomeCard();
     refreshFromCloud();
-
+  </script>
 </body>
 </html>
+
+    <div class="bg-surface border-b border-charcoal/10 flex text-xs uppercase tracking-wide sticky top-0 z-10">
+      <button onclick="setServiceSubTab('lista')" id="subtab-lista" class="flex-1 py-3.5 tab-active">Serviços</button>
+      <button onclick="setServiceSubTab('detalhes')" id="subtab-detalhes" class="flex-1 py-3.5 text-muted font-medium">Detalhes</button>
+      <button onclick="setServiceSubTab('avaliacoes')" id="subtab-avaliacoes" class="flex-1 py-3.5 text-muted font-medium">Avaliações</button>
+    </div>
+
+    <div id="service-sub-lista" class="px-4 pt-4 space-y-4">
+      <input id="service-search" type="text" oninput="renderServices()" placeholder="Pesquisar serviço..." class="w-full bg-surface border border-charcoal/10 rounded-xl px-4 py-3.5 text-sm outline-none focus:border-rosebrand" />
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="category-pills"></div>
+      <div id="services-list" class="divide-y divide-charcoal/10 bg-surface rounded-2xl border border-charcoal/5 overflow-hidden"></div>
+    </div>
+
+    <div id="service-sub-detalhes" class="hidden px-4 pt-4 space-y-3">
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2.5">
+        <h3 class="font-bold text-base">Horário de atendimento</h3>
+        <div id="hours-display" class="space-y-1.5 text-sm"></div>
+      </div>
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2">
+        <h3 class="font-bold text-base">Endereço</h3>
+        <p class="text-sm text-muted">Rua Luigi Caruso, 16 - Jd São Noberto</p>
+      </div>
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2">
+        <h3 class="font-bold text-base">Formas de pagamento</h3>
+        <div class="flex flex-wrap gap-2 text-xs font-medium">
+          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">PIX</span>
+          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">Dinheiro</span>
+          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">Cartão de Crédito</span>
+          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">Cartão de Débito</span>
+        </div>
+      </div>
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2">
+        <h3 class="font-bold text-base">Contato</h3>
+        <a href="https://wa.me/5511964972025" target="_blank" rel="noopener" class="block text-sm text-rosebrand font-semibold">WhatsApp: (11) 96497-2025</a>
+        <a href="https://instagram.com/brunaramoscabeleireira" target="_blank" rel="noopener" class="block text-sm text-rosebrand font-semibold">Instagram: @brunaramoscabeleireira</a>
+      </div>
+    </div>
+
+    <div id="service-sub-avaliacoes" class="hidden px-4 pt-4 space-y-3">
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5">
+        <p class="font-bold text-sm">Mariana S.</p>
+        <p class="text-gold text-sm">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
+        <p class="text-xs text-muted mt-1">Atendimento impecável, super cuidadosa com o cabelo e as unhas!</p>
+      </div>
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5">
+        <p class="font-bold text-sm">Camila R.</p>
+        <p class="text-gold text-sm">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
+        <p class="text-xs text-muted mt-1">Amei a escova e o combo de manicure e pedicure. Super pontual.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA: DATA E HORÁRIO -->
+  <section id="view-schedule" class="hidden px-4 pt-5 pb-6 space-y-5 fade-in">
+    <div class="flex items-center justify-between">
+      <button onclick="switchTab('services')" class="w-10 h-10 rounded-full bg-surface border border-charcoal/10 font-bold text-lg flex items-center justify-center">&lsaquo;</button>
+      <p id="schedule-month" class="font-bold text-base capitalize"></p>
+      <div class="w-10"></div>
+    </div>
+
+    <div id="selected-service-banner" class="bg-surface rounded-2xl p-3.5 border border-rosebrand/30 flex items-center justify-between"></div>
+    <div id="day-strip" class="grid grid-cols-7 gap-1.5 text-center"></div>
