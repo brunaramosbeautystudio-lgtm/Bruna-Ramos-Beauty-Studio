@@ -852,12 +852,17 @@
       document.getElementById('client-auth-modal').classList.add('hidden');
     }
 
-    function alternarModoAuth() {
+ function alternarModoAuth() {
       modoCadastro = !modoCadastro;
       document.getElementById('client-auth-title').textContent = modoCadastro ? 'Criar sua conta' : 'Entrar na sua conta';
       document.getElementById('client-signup-fields').classList.toggle('hidden', !modoCadastro);
       document.getElementById('client-auth-submit').textContent = modoCadastro ? 'Cadastrar' : 'Entrar';
       document.getElementById('client-auth-toggle').textContent = modoCadastro ? 'Já tem conta? Entrar' : 'Não tem conta? Cadastre-se';
+
+      const campoId = document.getElementById('client-auth-identifier');
+      campoId.placeholder = modoCadastro ? 'Seu melhor e-mail' : 'E-mail, telefone ou CPF';
+      campoId.type = modoCadastro ? 'email' : 'text';
+
       document.getElementById('client-auth-error').classList.add('hidden');
     }
 
