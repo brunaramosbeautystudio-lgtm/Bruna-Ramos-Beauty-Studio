@@ -1,9 +1,8 @@
- // =====================================================
+// =====================================================
 // BRUNA RAMOS BEAUTY STUDIO - AUTENTICAÇÃO E PERFIL
 // Arquivo: auth.js
 // =====================================================
 
-// Garante acesso ao cliente Supabase sem conflitar com o index.html
 function getSupabase() {
   if (typeof supabaseClient !== 'undefined' && supabaseClient) {
     return supabaseClient;
@@ -80,23 +79,34 @@ async function loginInteligente(identificador, senha) {
 
   let emailParaLogin = idLimpo.toLowerCase();
 
-  // Se não tiver "@", procura o e-mail correspondente pelo CPF ou telefone na tabela `profiles`
+  // Se não tiver "@", resolve telefone/CPF -> email via RPC seguro (ou fallback em profiles)
   if (!idLimpo.includes('@')) {
     const digitos = apenasNumeros(idLimpo);
     if (!digitos) {
       throw new Error('Digite um e-mail, telefone ou CPF válido.');
     }
 
-    const { data: perfil, error: buscaErr } = await client
-      .from('profiles')
-      .select('email')
-      .or(`cpf.eq.${digitos},phone.eq.${digitos}`)
-      .maybeSingle();
+    let emailEncontrado = null;
+    try {
+      const { data: rpcEmail } = await client.rpc('buscar_email_login', {
+        p_identificador: digitos
+      });
+      if (rpcEmail) emailEncontrado = rpcEmail;
+    } catch (e) {}
 
-    if (buscaErr || !perfil?.email) {
-      throw new Error('Conta não encontrada para este telefone ou CPF. Tente entrar com seu e-mail.');
+    if (!emailEncontrado) {
+      const { data: perfil } = await client
+        .from('profiles')
+        .select('email')
+        .or(`cpf.eq.${digitos},phone.eq.${digitos}`)
+        .maybeSingle();
+      emailEncontrado = perfil?.email || null;
     }
-    emailParaLogin = perfil.email;
+
+    if (!emailEncontrado) {
+      throw new Error('Conta não encontrada para este telefone ou CPF. Confira o cadastro ou entre com seu e-mail.');
+    }
+    emailParaLogin = String(emailEncontrado).trim().toLowerCase();
   }
 
   const { data, error } = await client.auth.signInWithPassword({
@@ -105,7 +115,21 @@ async function loginInteligente(identificador, senha) {
   });
 
   if (error) throw new Error('E-mail/telefone/CPF ou senha inválidos.');
-  return data.user;
+
+  // Garante que email/nome/telefone/cpf estejam sincronizados em `profiles` após o login
+  const user = data?.user;
+  if (user) {
+    const meta = user.user_metadata || {};
+    await client.from('profiles').upsert({
+      id: user.id,
+      email: user.email,
+      ...(meta.full_name ? { full_name: meta.full_name } : {}),
+      ...(meta.phone ? { phone: apenasNumeros(meta.phone) } : {}),
+      ...(meta.cpf ? { cpf: apenasNumeros(meta.cpf) } : {})
+    });
+  }
+
+  return user;
 }
 
 // 3. CARREGAR PERFIL DO CLIENTE LOGADO
@@ -142,6 +166,7 @@ async function atualizarPerfil(dados) {
 
   const payload = {
     id: user.id,
+    email: user.email,
     ...dados
   };
   if (payload.phone) payload.phone = apenasNumeros(payload.phone);
