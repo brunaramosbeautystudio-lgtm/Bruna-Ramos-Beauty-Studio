@@ -9,6 +9,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./supabase-config.js"></script>
+  <script src="./auth.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
@@ -262,6 +263,13 @@
     </div>
 
     <div class="bg-surface rounded-2xl border border-charcoal/5 divide-y divide-charcoal/10 overflow-hidden">
+      <button onclick="abrirModalCliente()" class="w-full px-4 py-4 flex items-center justify-between text-left">
+  <div>
+    <p class="font-bold text-sm text-charcoal">Minha Conta / Login</p>
+    <p id="client-session-label" class="text-xs text-muted">Entre com e-mail, telefone ou CPF</p>
+  </div>
+  <span class="text-rosebrand text-lg font-bold">&rsaquo;</span>
+</button>
       <button onclick="openOwnerAccess()" class="w-full px-4 py-4 flex items-center justify-between text-left">
         <div>
           <p class="font-bold text-sm text-rosebrand">Painel da Dona (Área Restrita)</p>
@@ -352,7 +360,33 @@
       </div>
     </div>
   </div>
+<!-- MODAL: LOGIN E CADASTRO DO CLIENTE -->
+<div id="client-auth-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+  <div class="bg-surface rounded-2xl p-5 w-full max-w-xs space-y-3.5">
+    <h3 id="client-auth-title" class="font-bold text-lg text-center">Entrar na sua conta</h3>
+    <p class="text-xs text-muted text-center">Use seu e-mail, telefone ou CPF</p>
 
+    <div id="client-signup-fields" class="hidden space-y-2.5">
+      <input id="client-signup-name" type="text" placeholder="Seu nome completo" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
+      <input id="client-signup-phone" type="tel" placeholder="WhatsApp (só números)" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
+      <input id="client-signup-cpf" type="text" placeholder="CPF (só números)" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
+    </div>
+
+    <input id="client-auth-identifier" type="text" placeholder="E-mail, telefone ou CPF" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
+    <input id="client-auth-password" type="password" placeholder="Senha" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
+
+    <p id="client-auth-error" class="hidden text-xs text-red-600 text-center font-medium"></p>
+
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button onclick="fecharModalCliente()" class="py-3 rounded-xl bg-bg font-semibold text-sm">Cancelar</button>
+      <button id="client-auth-submit" onclick="enviarAuthCliente()" class="py-3 rounded-xl bg-rosebrand text-white font-bold text-sm">Entrar</button>
+    </div>
+
+    <button onclick="alternarModoAuth()" id="client-auth-toggle" class="w-full text-xs text-rosebrand font-semibold pt-1">
+      Não tem conta? Cadastre-se
+    </button>
+  </div>
+</div>
   <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
   <nav class="bottom-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-surface border-t border-charcoal/10 flex z-40">
     <button onclick="switchTab('home')" id="nav-home" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-rosebrand">
@@ -806,12 +840,71 @@
       saveLocal();
       renderOwnerPanel();
     }
+    // --- AUTENTICAÇÃO INTELIGENTE DO CLIENTE ---
+    let modoCadastro = false;
+    let clientUser = null;
 
+    function abrirModalCliente() {
+      document.getElementById('client-auth-error').classList.add('hidden');
+      document.getElementById('client-auth-modal').classList.remove('hidden');
+    }
+
+    function fecharModalCliente() {
+      document.getElementById('client-auth-modal').classList.add('hidden');
+    }
+
+    function alternarModoAuth() {
+      modoCadastro = !modoCadastro;
+      document.getElementById('client-auth-title').textContent = modoCadastro ? 'Criar sua conta' : 'Entrar na sua conta';
+      document.getElementById('client-signup-fields').classList.toggle('hidden', !modoCadastro);
+      document.getElementById('client-auth-submit').textContent = modoCadastro ? 'Cadastrar' : 'Entrar';
+      document.getElementById('client-auth-toggle').textContent = modoCadastro ? 'Já tem conta? Entrar' : 'Não tem conta? Cadastre-se';
+      document.getElementById('client-auth-error').classList.add('hidden');
+    }
+
+    async function enviarAuthCliente() {
+      const identificador = document.getElementById('client-auth-identifier').value.trim();
+      const senha = document.getElementById('client-auth-password').value;
+      const errEl = document.getElementById('client-auth-error');
+      errEl.classList.add('hidden');
+
+      if (!identificador || !senha) {
+        errEl.textContent = 'Preencha os campos obrigatórios.';
+        return errEl.classList.remove('hidden');
+      }
+
+      try {
+        if (modoCadastro) {
+          const nome = document.getElementById('client-signup-name').value.trim();
+          const telefone = document.getElementById('client-signup-phone').value.trim();
+          const cpf = document.getElementById('client-signup-cpf').value.trim();
+          if (!nome) throw new Error('Informe seu nome completo.');
+
+          clientUser = await cadastrarCliente({ nome, email: identificador, telefone, cpf, senha });
+        } else {
+          clientUser = await loginInteligente(identificador, senha);
+        }
+
+        const label = document.getElementById('client-session-label');
+        if (label) label.textContent = 'Conectado: ' + clientUser.email;
+
+        try {
+          const perfil = await carregarPerfil();
+          if (perfil) {
+            if (perfil.full_name) document.getElementById('client-name').value = perfil.full_name;
+            if (perfil.phone) document.getElementById('client-phone').value = perfil.phone;
+          }
+        } catch (e) {}
+
+        fecharModalCliente();
+        refreshFromCloud();
+      } catch (err) {
+        errEl.textContent = err.message || 'Erro ao autenticar.';
+        errEl.classList.remove('hidden');
+      }
+    }
     updateHomeCard();
     refreshFromCloud();
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="auth.js"></script>
-<script src="app.js"></script>
+
 </body>
 </html>
