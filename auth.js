@@ -193,5 +193,4 @@ async function cancelarAgendamento(agendamentoId) {
   if (error) throw error;
   return true;
 }
-}
-}
+
