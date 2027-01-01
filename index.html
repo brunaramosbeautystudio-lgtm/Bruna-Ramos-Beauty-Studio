@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -68,8 +68,8 @@
       animation: fadeIn 0.2s ease-out;
     }
     @keyframes fadeIn {
-      from { opacity: 0; translateY(6px); }
-      to { opacity: 1; translateY(0); }
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
@@ -149,6 +149,69 @@
         </div>
       </div>
     </div>
+
+    <div class="bg-surface border-b border-charcoal/10 flex text-xs uppercase tracking-wide sticky top-0 z-10">
+      <button onclick="setServiceSubTab('lista')" id="subtab-lista" class="flex-1 py-3.5 tab-active">Serviços</button>
+      <button onclick="setServiceSubTab('detalhes')" id="subtab-detalhes" class="flex-1 py-3.5 text-muted font-medium">Detalhes</button>
+      <button onclick="setServiceSubTab('avaliacoes')" id="subtab-avaliacoes" class="flex-1 py-3.5 text-muted font-medium">Avaliações</button>
+    </div>
+
+    <div id="service-sub-lista" class="px-4 pt-4 space-y-4">
+      <input id="service-search" type="text" oninput="renderServices()" placeholder="Pesquisar serviço..." class="w-full bg-surface border border-charcoal/10 rounded-xl px-4 py-3.5 text-sm outline-none focus:border-rosebrand" />
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="category-pills"></div>
+      <div id="services-list" class="divide-y divide-charcoal/10 bg-surface rounded-2xl border border-charcoal/5 overflow-hidden"></div>
+    </div>
+
+    <div id="service-sub-detalhes" class="hidden px-4 pt-4 space-y-3">
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2.5">
+        <h3 class="font-bold text-base">Horário de atendimento</h3>
+        <div id="hours-display" class="space-y-1.5 text-sm"></div>
+      </div>
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2">
+        <h3 class="font-bold text-base">Endereço</h3>
+        <p class="text-sm text-muted">Rua Luigi Caruso, 16 - Jd São Noberto</p>
+      </div>
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2">
+        <h3 class="font-bold text-base">Formas de pagamento</h3>
+        <div class="flex flex-wrap gap-2 text-xs font-medium">
+          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">PIX</span>
+          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">Dinheiro</span>
+          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">Cartão de Crédito</span>
+          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">Cartão de Débito</span>
+        </div>
+      </div>
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2">
+        <h3 class="font-bold text-base">Contato</h3>
+        <a href="https://wa.me/5511964972025" target="_blank" rel="noopener" class="block text-sm text-rosebrand font-semibold">WhatsApp: (11) 96497-2025</a>
+        <a href="https://instagram.com/brunaramoscabeleireira" target="_blank" rel="noopener" class="block text-sm text-rosebrand font-semibold">Instagram: @brunaramoscabeleireira</a>
+      </div>
+    </div>
+
+    <div id="service-sub-avaliacoes" class="hidden px-4 pt-4 space-y-3">
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5">
+        <p class="font-bold text-sm">Mariana S.</p>
+        <p class="text-gold text-sm">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
+        <p class="text-xs text-muted mt-1">Atendimento impecável, super cuidadosa com o cabelo e as unhas!</p>
+      </div>
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5">
+        <p class="font-bold text-sm">Camila R.</p>
+        <p class="text-gold text-sm">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
+        <p class="text-xs text-muted mt-1">Amei a escova e o combo de manicure e pedicure. Super pontual.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA: DATA E HORÁRIO -->
+  <section id="view-schedule" class="hidden px-4 pt-5 pb-6 space-y-5 fade-in">
+    <div class="flex items-center justify-between">
+      <button onclick="switchTab('services')" class="w-10 h-10 rounded-full bg-surface border border-charcoal/10 font-bold text-lg flex items-center justify-center">&lsaquo;</button>
+      <p id="schedule-month" class="font-bold text-base capitalize"></p>
+      <div class="w-10"></div>
+    </div>
+
+    <div id="selected-service-banner" class="bg-surface rounded-2xl p-3.5 border border-rosebrand/30 flex items-center justify-between"></div>
+    <div id="day-strip" class="grid grid-cols-7 gap-1.5 text-center"></div>
+
     <div class="space-y-4">
       <div>
         <div class="flex items-center justify-between mb-2">
@@ -175,7 +238,6 @@
       </button>
     </div>
   </section>
-
   <!-- TELA: AGENDAMENTOS -->
   <section id="view-appointments" class="hidden px-4 pt-5 pb-6 space-y-4 fade-in">
     <div class="flex items-center justify-between">
@@ -206,10 +268,10 @@
         </div>
         <span class="text-rosebrand text-lg font-bold">&rsaquo;</span>
       </button>
-      <button onclick="openOwnerAccess()" class="w-full px-4 py-4 flex items-center justify-between text-left">
+      <button id="menu-owner-btn" onclick="openOwnerAccess()" class="hidden w-full px-4 py-4 flex items-center justify-between text-left bg-rosebrand/5">
         <div>
-          <p class="font-bold text-sm text-rosebrand">Painel da Dona (Área Restrita)</p>
-          <p id="owner-session-label" class="text-xs text-muted">Login com conta cadastrada em studio_owners</p>
+          <p class="font-bold text-sm text-rosebrand">Painel da Dona (Admin)</p>
+          <p id="owner-session-label" class="text-xs text-muted">Acesso liberado</p>
         </div>
         <span class="text-rosebrand text-lg font-bold">&rsaquo;</span>
       </button>
@@ -233,6 +295,10 @@
       </div>
     </div>
 
+    <button id="menu-logout-btn" onclick="logoutGeral()" class="hidden w-full py-3.5 rounded-2xl border border-red-200 bg-surface text-red-600 font-semibold text-sm">
+      Sair da conta
+    </button>
+
     <p class="text-center text-xs text-muted pt-2">Bruna Ramos Beauty Studio • Supabase + PWA</p>
   </section>
 
@@ -243,7 +309,7 @@
         <h1 class="text-xl font-bold">Painel da Dona</h1>
         <p id="owner-email-label" class="text-xs text-muted">Agenda compartilhada</p>
       </div>
-      <button onclick="logoutOwner()" class="px-3 py-1.5 rounded-full bg-surface border border-charcoal/10 text-xs font-semibold">Sair</button>
+      <button onclick="logoutGeral()" class="px-3 py-1.5 rounded-full bg-surface border border-charcoal/10 text-xs font-semibold">Sair</button>
     </div>
 
     <div class="grid grid-cols-2 gap-3">
@@ -282,26 +348,16 @@
     </div>
   </section>
 
-  <!-- MODAL: LOGIN DA DONA -->
-  <div id="owner-login-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-surface rounded-2xl p-5 w-full max-w-xs space-y-3.5">
-      <h3 class="font-bold text-lg text-center">Login da Dona</h3>
-      <p class="text-xs text-muted text-center">Entre com a conta cadastrada em <strong>studio_owners</strong>.</p>
-      <input id="owner-email" type="email" placeholder="E-mail da dona" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
-      <input id="owner-password" type="password" placeholder="Senha" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
-      <p id="owner-login-error" class="hidden text-xs text-red-600 text-center font-medium"></p>
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <button onclick="closeOwnerLogin()" class="py-3 rounded-xl bg-bg font-semibold text-sm">Cancelar</button>
-        <button onclick="loginOwner()" class="py-3 rounded-xl bg-rosebrand text-white font-bold text-sm">Entrar</button>
+  <!-- MODAL: LOGIN ÚNICO E CADASTRO (CLIENTE & DONA) -->
+  <div id="client-auth-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-surface rounded-2xl p-5 w-full max-w-xs space-y-3.5 shadow-xl">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 mx-auto rounded-full gold-ring flex items-center justify-center overflow-hidden">
+          <img src="./logo-quadrada.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+        </div>
+        <h3 id="client-auth-title" class="font-bold text-lg">Entrar na sua conta</h3>
+        <p class="text-xs text-muted">Clientes e Administração</p>
       </div>
-    </div>
-  </div>
-
-  <!-- MODAL: LOGIN E CADASTRO DO CLIENTE -->
-  <div id="client-auth-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-surface rounded-2xl p-5 w-full max-w-xs space-y-3.5">
-      <h3 id="client-auth-title" class="font-bold text-lg text-center">Entrar na sua conta</h3>
-      <p class="text-xs text-muted text-center">Use seu e-mail, telefone ou CPF</p>
 
       <div id="client-signup-fields" class="hidden space-y-2.5">
         <input id="client-signup-name" type="text" placeholder="Seu nome completo" class="w-full min-h-[48px] bg-bg border border-charcoal/15 rounded-xl px-3.5 text-sm outline-none focus:border-rosebrand" />
@@ -315,7 +371,7 @@
       <p id="client-auth-error" class="hidden text-xs text-red-600 text-center font-medium"></p>
 
       <div class="grid grid-cols-2 gap-2 pt-1">
-        <button onclick="fecharModalCliente()" class="py-3 rounded-xl bg-bg font-semibold text-sm">Cancelar</button>
+        <button onclick="fecharModalCliente()" class="py-3 rounded-xl bg-bg font-semibold text-sm">Fechar</button>
         <button id="client-auth-submit" onclick="enviarAuthCliente()" class="py-3 rounded-xl bg-rosebrand text-white font-bold text-sm">Entrar</button>
       </div>
 
@@ -370,7 +426,9 @@
 
     let dbReady = false;
     let ownerUser = null;
+    let clientUser = null;
     let isOwner = false;
+    let modoCadastro = false;
     let services = JSON.parse(localStorage.getItem(STORAGE_KEYS.services)) || DEFAULT_SERVICES;
     let bookings = JSON.parse(localStorage.getItem(STORAGE_KEYS.bookings)) || [];
     let myBookingIds = JSON.parse(localStorage.getItem(STORAGE_KEYS.myIds)) || [];
@@ -406,6 +464,28 @@
       return !error && !!data;
     }
 
+    function atualizarInterfaceUsuario() {
+      const labelCliente = document.getElementById('client-session-label');
+      const btnOwnerMenu = document.getElementById('menu-owner-btn');
+      const btnLogoutMenu = document.getElementById('menu-logout-btn');
+      const labelOwner = document.getElementById('owner-session-label');
+
+      if (clientUser) {
+        if (labelCliente) labelCliente.textContent = 'Conectado: ' + clientUser.email;
+        if (btnLogoutMenu) btnLogoutMenu.classList.remove('hidden');
+      } else {
+        if (labelCliente) labelCliente.textContent = 'Entre com e-mail, telefone ou CPF';
+        if (btnLogoutMenu) btnLogoutMenu.classList.add('hidden');
+      }
+
+      if (isOwner && ownerUser) {
+        if (btnOwnerMenu) btnOwnerMenu.classList.remove('hidden');
+        if (labelOwner) labelOwner.textContent = 'Conectada como ' + ownerUser.email;
+      } else {
+        if (btnOwnerMenu) btnOwnerMenu.classList.add('hidden');
+      }
+    }
+
     async function refreshFromCloud() {
       if (!supabaseClient) {
         setBanner('Supabase não configurado; usando dados locais do navegador.');
@@ -413,11 +493,11 @@
       }
       try {
         const { data: sessionData } = await supabaseClient.auth.getSession();
-        ownerUser = sessionData?.session?.user || null;
-        isOwner = ownerUser ? await checkOwnerRole(ownerUser) : false;
-        document.getElementById('owner-session-label').textContent = isOwner
-          ? `Conectada como ${ownerUser.email}`
-          : 'Login com conta cadastrada em studio_owners';
+        const user = sessionData?.session?.user || null;
+        clientUser = user;
+        ownerUser = user;
+        isOwner = user ? await checkOwnerRole(user) : false;
+        atualizarInterfaceUsuario();
 
         const srvRes = await supabaseClient.from('services').select('*').order('name');
         if (srvRes.error) throw srvRes.error;
@@ -461,46 +541,17 @@
 
     function openOwnerAccess() {
       if (isOwner) return switchTab('owner');
-      document.getElementById('owner-login-error').classList.add('hidden');
-      document.getElementById('owner-login-modal').classList.remove('hidden');
+      abrirModalCliente();
     }
 
-    function closeOwnerLogin() {
-      document.getElementById('owner-login-modal').classList.add('hidden');
-    }
-
-    async function loginOwner() {
-      const email = document.getElementById('owner-email').value.trim();
-      const password = document.getElementById('owner-password').value;
-      const errEl = document.getElementById('owner-login-error');
-      errEl.classList.add('hidden');
-      if (!supabaseClient) {
-        errEl.textContent = 'Configure o Supabase antes de entrar.';
-        return errEl.classList.remove('hidden');
-      }
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) {
-        errEl.textContent = 'E-mail ou senha inválidos.';
-        return errEl.classList.remove('hidden');
-      }
-      const allowed = await checkOwnerRole(data.user);
-      if (!allowed) {
-        await supabaseClient.auth.signOut();
-        errEl.textContent = 'Esta conta não está autorizada em studio_owners.';
-        return errEl.classList.remove('hidden');
-      }
-      ownerUser = data.user;
-      isOwner = true;
-      closeOwnerLogin();
-      await refreshFromCloud();
-      switchTab('owner');
-    }
-
-    async function logoutOwner() {
+    async function logoutGeral() {
       if (supabaseClient) await supabaseClient.auth.signOut();
       ownerUser = null;
+      clientUser = null;
       isOwner = false;
-      switchTab('menu');
+      atualizarInterfaceUsuario();
+      switchTab('home');
+      abrirModalCliente();
     }
 
     function switchTab(tab) {
@@ -520,7 +571,7 @@
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (tab === 'owner') {
-        if (!isOwner) return openOwnerAccess();
+        if (!isOwner) return abrirModalCliente();
         document.getElementById('owner-email-label').textContent = ownerUser?.email || 'Proprietária';
         renderOwnerPanel();
       }
@@ -594,8 +645,7 @@
         `<div class="flex justify-between py-1 border-b border-charcoal/5 last:border-0"><span>${d}</span><span class="font-medium">09:00 - 19:00</span></div>`
       ).join('');
     }
-
-    function startSchedule(serviceId) {
+   function startSchedule(serviceId) {
       selectedService = services.find(s => String(s.id) === String(serviceId));
       selectedTime = null;
       document.getElementById('selected-service-banner').innerHTML = `
@@ -718,6 +768,7 @@
         </div>
       `).join('');
     }
+
     function setOwnerTab(t) {
       document.getElementById('owner-agenda-panel').classList.toggle('hidden', t !== 'agenda');
       document.getElementById('owner-servicos-panel').classList.toggle('hidden', t !== 'servicos');
@@ -791,10 +842,7 @@
       renderOwnerPanel();
     }
 
-    // --- AUTENTICAÇÃO INTELIGENTE DO CLIENTE ---
-    let modoCadastro = false;
-    let clientUser = null;
-
+    // --- AUTENTICAÇÃO ÚNICA (CLIENTE & DONA) ---
     function abrirModalCliente() {
       document.getElementById('client-auth-error').classList.add('hidden');
       document.getElementById('client-auth-modal').classList.remove('hidden');
@@ -836,8 +884,9 @@
           clientUser = await loginInteligente(identificador, senha);
         }
 
-        const label = document.getElementById('client-session-label');
-        if (label) label.textContent = 'Conectado: ' + clientUser.email;
+        ownerUser = clientUser;
+        isOwner = await checkOwnerRole(clientUser);
+        atualizarInterfaceUsuario();
 
         try {
           const perfil = await carregarPerfil();
@@ -848,77 +897,26 @@
         } catch (e) {}
 
         fecharModalCliente();
-        refreshFromCloud();
+        await refreshFromCloud();
+
+        if (isOwner) {
+          switchTab('owner');
+        } else {
+          switchTab('home');
+        }
       } catch (err) {
         errEl.textContent = err.message || 'Erro ao autenticar.';
         errEl.classList.remove('hidden');
       }
     }
 
+    // INICIALIZAÇÃO
     updateHomeCard();
-    refreshFromCloud();
+    refreshFromCloud().then(() => {
+      if (!clientUser && !ownerUser) {
+        abrirModalCliente();
+      }
+    });
   </script>
 </body>
 </html>
-
-    <div class="bg-surface border-b border-charcoal/10 flex text-xs uppercase tracking-wide sticky top-0 z-10">
-      <button onclick="setServiceSubTab('lista')" id="subtab-lista" class="flex-1 py-3.5 tab-active">Serviços</button>
-      <button onclick="setServiceSubTab('detalhes')" id="subtab-detalhes" class="flex-1 py-3.5 text-muted font-medium">Detalhes</button>
-      <button onclick="setServiceSubTab('avaliacoes')" id="subtab-avaliacoes" class="flex-1 py-3.5 text-muted font-medium">Avaliações</button>
-    </div>
-
-    <div id="service-sub-lista" class="px-4 pt-4 space-y-4">
-      <input id="service-search" type="text" oninput="renderServices()" placeholder="Pesquisar serviço..." class="w-full bg-surface border border-charcoal/10 rounded-xl px-4 py-3.5 text-sm outline-none focus:border-rosebrand" />
-      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="category-pills"></div>
-      <div id="services-list" class="divide-y divide-charcoal/10 bg-surface rounded-2xl border border-charcoal/5 overflow-hidden"></div>
-    </div>
-
-    <div id="service-sub-detalhes" class="hidden px-4 pt-4 space-y-3">
-      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2.5">
-        <h3 class="font-bold text-base">Horário de atendimento</h3>
-        <div id="hours-display" class="space-y-1.5 text-sm"></div>
-      </div>
-      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2">
-        <h3 class="font-bold text-base">Endereço</h3>
-        <p class="text-sm text-muted">Rua Luigi Caruso, 16 - Jd São Noberto</p>
-      </div>
-      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2">
-        <h3 class="font-bold text-base">Formas de pagamento</h3>
-        <div class="flex flex-wrap gap-2 text-xs font-medium">
-          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">PIX</span>
-          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">Dinheiro</span>
-          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">Cartão de Crédito</span>
-          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">Cartão de Débito</span>
-        </div>
-      </div>
-      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2">
-        <h3 class="font-bold text-base">Contato</h3>
-        <a href="https://wa.me/5511964972025" target="_blank" rel="noopener" class="block text-sm text-rosebrand font-semibold">WhatsApp: (11) 96497-2025</a>
-        <a href="https://instagram.com/brunaramoscabeleireira" target="_blank" rel="noopener" class="block text-sm text-rosebrand font-semibold">Instagram: @brunaramoscabeleireira</a>
-      </div>
-    </div>
-
-    <div id="service-sub-avaliacoes" class="hidden px-4 pt-4 space-y-3">
-      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5">
-        <p class="font-bold text-sm">Mariana S.</p>
-        <p class="text-gold text-sm">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
-        <p class="text-xs text-muted mt-1">Atendimento impecável, super cuidadosa com o cabelo e as unhas!</p>
-      </div>
-      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5">
-        <p class="font-bold text-sm">Camila R.</p>
-        <p class="text-gold text-sm">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
-        <p class="text-xs text-muted mt-1">Amei a escova e o combo de manicure e pedicure. Super pontual.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- TELA: DATA E HORÁRIO -->
-  <section id="view-schedule" class="hidden px-4 pt-5 pb-6 space-y-5 fade-in">
-    <div class="flex items-center justify-between">
-      <button onclick="switchTab('services')" class="w-10 h-10 rounded-full bg-surface border border-charcoal/10 font-bold text-lg flex items-center justify-center">&lsaquo;</button>
-      <p id="schedule-month" class="font-bold text-base capitalize"></p>
-      <div class="w-10"></div>
-    </div>
-
-    <div id="selected-service-banner" class="bg-surface rounded-2xl p-3.5 border border-rosebrand/30 flex items-center justify-between"></div>
-    <div id="day-strip" class="grid grid-cols-7 gap-1.5 text-center"></div>
