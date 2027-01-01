@@ -1,952 +1,663 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#c97b84" />
-  <meta name="description" content="Agende seu horário no Bruna Ramos Beauty Studio." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Bruna Ramos Beauty Studio — Agendamento</title>
-  <link rel="icon" href="logo-quadrada.png" type="image/png" />
-  <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#B76E79" />
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: '#FAF7F5',
+            surface: '#FFFFFF',
+            rosebrand: '#B76E79',
+            terracotta: '#C47A6C',
+            gold: '#C9A96E',
+            charcoal: '#2D2424',
+            muted: '#8A7B7B'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif']
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg: #faf7f5;
-      --surface: #fff;
-      --surface-2: #f4ece8;
-      --ink: #241918;
-      --muted: #6f5d5b;
-      --rose: #c97b84;
-      --rose-dark: #9e545d;
-      --gold: #b88b4a;
-      --gold-soft: #f6efe2;
-      --border: #eadcd6;
-      --ok: #2e7d5b;
-      --danger: #b83b4a;
-      --shadow: 0 10px 28px rgba(36, 25, 24, .08);
-      --radius: 18px;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--ink);
-      background: radial-gradient(circle at top, #f3e4df 0, var(--bg) 48%);
-      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      background-color: #FAF7F5;
+      color: #2D2424;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: 84px;
     }
-    button, input, select, textarea { font: inherit; }
-    button { cursor: pointer; }
-    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-      outline: 3px solid rgba(184, 139, 74, .55);
-      outline-offset: 2px;
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .brand-frame {
+      background: #0D0A0A;
+      border: 1.5px solid rgba(201, 169, 110, 0.55);
     }
-    .app-shell {
-      max-width: 480px;
-      min-height: 100vh;
-      margin: 0 auto;
-      padding-bottom: 92px;
-      background: var(--bg);
-      box-shadow: 0 0 0 1px var(--border), var(--shadow);
-      position: relative;
+    .gold-ring {
+      border: 2px solid #C9A96E;
+      background: #0D0A0A;
     }
-    .topbar {
-      position: sticky;
-      z-index: 10;
-      top: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 11px 16px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(250, 247, 245, .94);
-      backdrop-filter: blur(12px);
-    }
-    .brand-mini { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .avatar {
-      position: relative;
-      display: grid;
-      width: 42px;
-      height: 42px;
-      flex: 0 0 42px;
-      place-items: center;
-      overflow: hidden;
-      border: 1.5px solid var(--gold);
-      border-radius: 50%;
-      background: #0d0c0c;
-      color: var(--gold);
-      font-family: "Cormorant Garamond", serif;
-      font-size: 20px;
+    .tab-active {
+      color: #B76E79;
+      border-bottom: 2.5px solid #B76E79;
       font-weight: 700;
     }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .brand-name { overflow: hidden; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-    .brand-subtitle { margin-top: 3px; color: var(--muted); font-size: 10px; }
-    .quiet-button, .icon-button {
-      display: inline-grid;
-      min-width: 40px;
-      min-height: 40px;
-      place-items: center;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      background: var(--surface);
-      color: var(--ink);
+    .pill-active {
+      background: #B76E79;
+      color: #FFFFFF;
+      border-color: #B76E79;
     }
-    main { padding: 18px 16px 28px; }
-    .hero {
-      position: relative;
-      display: flex;
-      min-height: 190px;
-      align-items: flex-end;
-      overflow: hidden;
-      padding: 22px;
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      background: linear-gradient(135deg, #f2dcd6, #f9eee8 56%, #e9c9c3);
-      box-shadow: var(--shadow);
-    }
-    .hero-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .hero-image::after { content: ""; }
-    .hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(250,247,245,.94), rgba(250,247,245,.58) 62%, rgba(250,247,245,.08)); }
-    .hero-copy { position: relative; z-index: 1; max-width: 285px; }
-    .eyebrow { color: var(--rose-dark); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-    h1, h2, h3, p { margin-top: 0; }
-    .hero h1, .page-title {
-      margin: 7px 0;
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 34px;
-      line-height: 1;
-    }
-    .hero p { max-width: 250px; margin: 8px 0 0; color: #55413e; font-size: 12px; line-height: 1.6; }
-    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 10px; margin: 25px 0 13px; }
-    .section-head h2, .section-title { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 27px; }
-    .section-head p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
-    .text-button { padding: 6px 0; border: 0; background: none; color: var(--rose-dark); font-size: 11px; font-weight: 700; }
-    .filters { display: flex; gap: 8px; overflow-x: auto; padding: 1px 0 12px; scrollbar-width: none; }
-    .filters::-webkit-scrollbar { display: none; }
-    .chip {
-      flex: 0 0 auto;
-      padding: 9px 13px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 11px;
-    }
-    .chip.active { border-color: var(--rose); background: var(--rose); color: #fff; }
-    .service-list, .booking-list { display: grid; gap: 11px; }
-    .service-card, .booking-card, .panel-card, .empty-card {
-      padding: 15px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--surface);
-      box-shadow: 0 4px 15px rgba(36,25,24,.035);
-    }
-    .service-top, .booking-top, .row-between { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-    .service-card h3, .booking-card h3 { margin: 0 0 5px; font-size: 14px; }
-    .service-card p, .booking-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
-    .service-meta { display: flex; align-items: center; gap: 9px; margin-top: 13px; }
-    .price { color: var(--rose-dark); font-size: 15px; font-weight: 700; }
-    .duration { color: var(--muted); font-size: 10px; }
-    .primary, .secondary, .danger-button {
-      display: inline-flex;
-      min-height: 42px;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 0 15px;
-      border: 0;
-      border-radius: 13px;
-      font-size: 11px;
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .primary { background: var(--rose); color: #fff; }
-    .primary:hover { background: var(--rose-dark); }
-    .secondary { border: 1px solid var(--border); background: var(--surface); color: var(--ink); }
-    .danger-button { border: 1px solid #f0ccd0; background: #fff5f6; color: var(--danger); }
-    .small-button { min-height: 35px; padding: 0 11px; }
-    .full { width: 100%; }
-    .location-card { display: flex; align-items: center; gap: 12px; margin-top: 22px; padding: 15px; border-radius: 17px; background: var(--gold-soft); }
-    .location-card .pin { font-size: 22px; }
-    .location-card strong { display: block; font-size: 11px; }
-    .location-card span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
     .bottom-nav {
-      position: fixed;
-      z-index: 15;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      display: grid;
-      width: min(480px, 100%);
-      grid-template-columns: repeat(3, 1fr);
-      margin: 0 auto;
-      padding: 8px 12px max(10px, env(safe-area-inset-bottom));
-      border-top: 1px solid var(--border);
-      background: rgba(255,255,255,.96);
-      backdrop-filter: blur(12px);
+      box-shadow: 0 -4px 20px rgba(45, 36, 36, 0.06);
     }
-    .nav-button { display: grid; min-height: 48px; place-items: center; gap: 2px; border: 0; background: none; color: var(--muted); font-size: 9px; }
-    .nav-button .nav-icon { font-size: 18px; }
-    .nav-button.active { color: var(--rose-dark); font-weight: 700; }
-    .back-row { margin-bottom: 14px; }
-    .form-grid { display: grid; gap: 12px; margin-top: 15px; }
-    .field { display: grid; gap: 6px; }
-    .field label { color: var(--muted); font-size: 10px; font-weight: 700; }
-    .field input, .field select, .field textarea {
-      width: 100%;
-      min-height: 44px;
-      padding: 11px 12px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #fff;
-      color: var(--ink);
-      font-size: 12px;
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
     }
-    .field textarea { min-height: 75px; resize: vertical; }
-    .slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
-    .slot {
-      min-height: 39px;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 11px;
-    }
-    .slot.selected { border-color: var(--rose-dark); background: var(--rose-dark); color: #fff; }
-    .slot:disabled { cursor: not-allowed; opacity: .38; text-decoration: line-through; }
-    .helper { margin: 7px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
-    .notice { margin: 12px 0; padding: 12px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface-2); color: var(--muted); font-size: 11px; line-height: 1.55; }
-    .notice.success { border-color: #c5e2d4; background: #f0faf5; color: var(--ok); }
-    .notice.error { border-color: #f0ccd0; background: #fff5f6; color: var(--danger); }
-    .empty-card { padding: 28px 18px; color: var(--muted); text-align: center; font-size: 12px; line-height: 1.6; }
-    .booking-status { display: inline-flex; padding: 5px 8px; border-radius: 999px; background: var(--gold-soft); color: #805e28; font-size: 9px; font-weight: 700; }
-    .booking-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
-    .menu-list { display: grid; gap: 9px; margin-top: 18px; }
-    .menu-link { display: flex; align-items: center; justify-content: space-between; padding: 15px; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); color: var(--ink); font-size: 12px; text-decoration: none; }
-    .menu-link span:last-child { color: var(--rose-dark); font-size: 18px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
-    .kpi { padding: 13px 10px; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); }
-    .kpi strong { display: block; color: var(--rose-dark); font-family: "Cormorant Garamond", serif; font-size: 24px; }
-    .kpi span { color: var(--muted); font-size: 9px; }
-    .panel-card { margin-top: 12px; }
-    .panel-card h3 { margin: 0 0 8px; font-family: "Cormorant Garamond", serif; font-size: 22px; }
-    .panel-service { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 11px 0; border-top: 1px solid var(--border); }
-    .panel-service strong { display: block; font-size: 11px; }
-    .panel-service small { color: var(--muted); font-size: 9px; }
-    .footer-note { margin-top: 20px; color: var(--muted); font-size: 9px; line-height: 1.6; text-align: center; }
-    @media (min-width: 700px) {
-      .app-shell { margin: 24px auto; min-height: calc(100vh - 48px); border-radius: 24px; overflow: hidden; }
-      .bottom-nav { bottom: 24px; border-right: 1px solid var(--border); border-left: 1px solid var(--border); border-radius: 0 0 24px 24px; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
-<body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand-mini">
-        <div class="avatar" aria-label="Logo Bruna Ramos Beauty Studio">
-          <span class="avatar-mark">BR</span>
-          <img src="logo-quadrada.png" alt="" />
+<body class="max-w-md mx-auto min-h-screen relative">
+  <!-- TELA: INÍCIO -->
+  <section id="view-home" class="px-4 pt-6 pb-6 space-y-5 fade-in">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight">Olá, <span class="text-rosebrand">seja bem-vinda</span></h1>
+        <p id="today-label" class="text-sm text-muted capitalize mt-0.5"></p>
+      </div>
+      <div class="w-11 h-11 rounded-full gold-ring flex items-center justify-center overflow-hidden shrink-0">
+        <img src="14186.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <span class="hidden text-gold font-serif font-bold text-sm">BR</span>
+      </div>
+    </div>
+
+    <!-- Último agendamento -->
+    <div>
+      <h2 class="text-base font-bold mb-2">Último agendamento</h2>
+      <div id="last-booking-card" class="bg-surface border border-rosebrand/40 rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer" onclick="switchTab('appointments')">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-12 h-12 rounded-full gold-ring flex items-center justify-center overflow-hidden shrink-0">
+            <img src="14186.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <span class="hidden text-gold font-serif font-bold text-sm">BR</span>
+          </div>
+          <div class="min-w-0">
+            <p id="last-booking-title" class="font-bold text-sm truncate">Bruna Ramos Beauty Studio</p>
+            <p id="last-booking-sub" class="text-xs text-muted truncate">Toque para agendar seu horário</p>
+          </div>
+        </div>
+        <span class="w-8 h-8 rounded-full bg-bg flex items-center justify-center text-rosebrand font-bold shrink-0">&rsaquo;</span>
+      </div>
+    </div>
+
+    <!-- Banner Hero -->
+    <div class="brand-frame rounded-2xl overflow-hidden shadow-md cursor-pointer" onclick="switchTab('services')">
+      <img src="14187.png" alt="Bruna Ramos Beauty Studio" class="w-full h-48 object-cover" onerror="this.parentElement.innerHTML='<div class=\'p-10 text-center\'><p class=\'font-serif text-gold text-2xl font-bold\'>Bruna Ramos</p><p class=\'text-white/80 text-xs tracking-[0.25em] mt-1\'>BEAUTY STUDIO</p></div>';" />
+    </div>
+
+    <!-- Unidade / Salão -->
+    <div>
+      <h2 class="text-base font-bold mb-2">Nosso Estúdio</h2>
+      <button onclick="switchTab('services')" class="w-full bg-surface rounded-2xl p-4 border border-charcoal/5 flex items-center gap-3.5 text-left active:scale-[0.99] transition">
+        <div class="w-14 h-14 rounded-full gold-ring flex items-center justify-center overflow-hidden shrink-0">
+          <img src="14186.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <span class="hidden text-gold font-serif font-bold text-base">BR</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="font-bold text-base text-charcoal">Bruna Ramos Beauty Studio</p>
+          <p class="text-xs text-rosebrand font-medium">Cabeleireira • Manicure • Pedicure</p>
+          <p class="text-xs text-muted truncate mt-0.5">Rua Luigi Caruso, 16 - Jd São Noberto</p>
+        </div>
+        <span class="text-rosebrand text-xl font-bold">&rsaquo;</span>
+      </button>
+    </div>
+
+    <button onclick="switchTab('services')" class="w-full bg-rosebrand text-white font-bold py-4 rounded-2xl text-base shadow-sm active:opacity-90">
+      Agendar horário agora
+    </button>
+  </section>
+
+  <!-- TELA: SERVIÇOS -->
+  <section id="view-services" class="hidden pb-6 fade-in">
+    <div class="relative brand-frame h-44 overflow-hidden">
+      <img src="14187.png" alt="Banner" class="w-full h-full object-cover opacity-80" onerror="this.style.display='none';" />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20 flex flex-col justify-between p-4">
+        <div class="flex items-center justify-between">
+          <button onclick="switchTab('home')" class="w-9 h-9 rounded-full bg-white text-charcoal font-bold flex items-center justify-center">&lsaquo;</button>
+          <a href="https://wa.me/5511964972025" target="_blank" class="px-3 h-9 rounded-full bg-white text-charcoal text-xs font-bold flex items-center gap-1">WhatsApp</a>
         </div>
         <div>
-          <div class="brand-name" id="header-name">Bruna Ramos Beauty Studio</div>
-          <div class="brand-subtitle">Cabeleireira • Manicure • Pedicure</div>
+          <h2 class="text-white font-serif text-xl font-bold">Bruna Ramos Beauty Studio</h2>
+          <p class="text-white/80 text-xs mt-0.5">Rua Luigi Caruso, 16 - Jd São Noberto</p>
         </div>
       </div>
-      <button class="quiet-button" type="button" aria-label="Abrir menu" data-view="menu">☰</button>
-    </header>
-    <main id="app" aria-live="polite"></main>
-    <nav class="bottom-nav" aria-label="Navegação principal">
-      <button class="nav-button active" type="button" data-view="home"><span class="nav-icon">⌂</span>Início</button>
-      <button class="nav-button" type="button" data-view="bookings"><span class="nav-icon">▣</span>Agendamentos</button>
-      <button class="nav-button" type="button" data-view="menu"><span class="nav-icon">☰</span>Menu</button>
-    </nav>
+    </div>
+
+    <!-- Sub-abas -->
+    <div class="bg-surface border-b border-charcoal/10 flex text-xs uppercase tracking-wide sticky top-0 z-10">
+      <button onclick="setServiceSubTab('lista')" id="subtab-lista" class="flex-1 py-3.5 tab-active">Serviços</button>
+      <button onclick="setServiceSubTab('detalhes')" id="subtab-detalhes" class="flex-1 py-3.5 text-muted font-medium">Detalhes</button>
+      <button onclick="setServiceSubTab('avaliacoes')" id="subtab-avaliacoes" class="flex-1 py-3.5 text-muted font-medium">Avaliações</button>
+    </div>
+
+    <!-- Lista de Serviços -->
+    <div id="service-sub-lista" class="px-4 pt-4 space-y-4">
+      <input id="service-search" type="text" oninput="renderServices()" placeholder="Pesquisar serviço..." class="w-full bg-surface border border-charcoal/10 rounded-xl px-4 py-3.5 text-sm outline-none focus:border-rosebrand" />
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="category-pills"></div>
+      <div id="services-list" class="divide-y divide-charcoal/10 bg-surface rounded-2xl border border-charcoal/5 overflow-hidden"></div>
+    </div>
+
+    <!-- Detalhes -->
+    <div id="service-sub-detalhes" class="hidden px-4 pt-4 space-y-4">
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-3">
+        <h3 class="font-bold text-base">Horário de atendimento</h3>
+        <div id="hours-display" class="space-y-1.5 text-sm"></div>
+      </div>
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2">
+        <h3 class="font-bold text-base">Endereço</h3>
+        <p class="text-sm text-muted">Rua Luigi Caruso, 16 - Jd São Noberto</p>
+      </div>
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2">
+        <h3 class="font-bold text-base">Formas de pagamento</h3>
+        <div class="flex flex-wrap gap-2 text-xs font-medium">
+          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">PIX</span>
+          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">Dinheiro</span>
+          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">Cartão de Crédito</span>
+          <span class="px-3 py-1.5 rounded-full bg-bg border border-charcoal/10">Cartão de Débito</span>
+        </div>
+      </div>
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2">
+        <h3 class="font-bold text-base">Contato</h3>
+        <a href="https://wa.me/5511964972025" target="_blank" class="block text-sm text-rosebrand font-semibold">WhatsApp: (11) 96497-2025</a>
+        <a href="https://instagram.com/brunaramoscabeleireira" target="_blank" class="block text-sm text-rosebrand font-semibold">Instagram: @brunaramoscabeleireira</a>
+      </div>
+    </div>
+
+    <!-- Avaliações -->
+    <div id="service-sub-avaliacoes" class="hidden px-4 pt-4 space-y-3">
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5">
+        <p class="font-bold text-sm">Mariana S.</p>
+        <p class="text-gold text-sm">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
+        <p class="text-xs text-muted mt-1">Atendimento impecável, super cuidadosa com o cabelo e as unhas!</p>
+      </div>
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5">
+        <p class="font-bold text-sm">Camila R.</p>
+        <p class="text-gold text-sm">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
+        <p class="text-xs text-muted mt-1">Amei a escova e o combo de manicure e pedicure. Super pontual.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA: DATA E HORÁRIO -->
+  <section id="view-schedule" class="hidden px-4 pt-4 pb-6 space-y-5 fade-in">
+    <div class="flex items-center justify-between">
+      <button onclick="switchTab('services')" class="w-10 h-10 rounded-full bg-surface border border-charcoal/10 font-bold text-lg flex items-center justify-center">&lsaquo;</button>
+      <p id="schedule-month" class="font-bold text-base capitalize"></p>
+      <div class="w-10"></div>
+    </div>
+
+    <div id="selected-service-banner" class="bg-surface rounded-2xl p-3.5 border border-rosebrand/30 flex items-center justify-between"></div>
+
+    <div id="day-strip" class="grid grid-cols-7 gap-1.5 text-center"></div>
+
+    <div class="space-y-4">
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-bold text-sm">Manhã</h3>
+          <span id="morning-count" class="text-xs text-muted"></span>
+        </div>
+        <div id="morning-slots" class="grid grid-cols-3 gap-2.5"></div>
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-bold text-sm">Tarde</h3>
+          <span id="afternoon-count" class="text-xs text-muted"></span>
+        </div>
+        <div id="afternoon-slots" class="grid grid-cols-3 gap-2.5"></div>
+      </div>
+    </div>
+
+    <div id="booking-form-card" class="hidden bg-surface rounded-2xl p-4 border border-charcoal/10 space-y-3.5">
+      <h3 class="font-bold text-base">Seus dados para confirmar</h3>
+      <input id="client-name" type="text" placeholder="Seu nome completo" class="w-full min-h-[52px] bg-bg border border-charcoal/10 rounded-xl px-4 text-sm outline-none focus:border-rosebrand" />
+      <input id="client-phone" type="tel" placeholder="Seu WhatsApp (ex: 11 99999-9999)" class="w-full min-h-[52px] bg-bg border border-charcoal/10 rounded-xl px-4 text-sm outline-none focus:border-rosebrand" />
+      <button onclick="confirmBooking()" class="w-full min-h-[54px] bg-rosebrand text-white font-bold rounded-xl text-base">
+        Confirmar agendamento
+      </button>
+    </div>
+  </section>
+
+  <!-- TELA: AGENDAMENTOS -->
+  <section id="view-appointments" class="hidden px-4 pt-6 pb-6 space-y-4 fade-in">
+    <h1 class="text-2xl font-bold">Agendamentos</h1>
+    <div id="appointments-list" class="space-y-3"></div>
+  </section>
+
+  <!-- TELA: MENU -->
+  <section id="view-menu" class="hidden px-4 pt-6 pb-6 space-y-4 fade-in">
+    <div class="flex items-center gap-3.5 pb-3 border-b border-charcoal/10">
+      <div class="w-14 h-14 rounded-full gold-ring flex items-center justify-center overflow-hidden shrink-0">
+        <img src="14186.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <span class="hidden text-gold font-serif font-bold text-base">BR</span>
+      </div>
+      <div>
+        <p class="font-bold text-base">Bruna Ramos Beauty Studio</p>
+        <p class="text-xs text-muted">@brunaramoscabeleireira</p>
+      </div>
+    </div>
+
+    <div class="bg-surface rounded-2xl border border-charcoal/5 divide-y divide-charcoal/10 overflow-hidden">
+      <button onclick="openOwnerPin()" class="w-full px-4 py-4 flex items-center justify-between text-left">
+        <div>
+          <p class="font-bold text-sm text-rosebrand">Painel da Dona (Área Restrita)</p>
+          <p class="text-xs text-muted">Agenda, faturamento e edição de serviços</p>
+        </div>
+        <span class="text-rosebrand text-lg font-bold">&rsaquo;</span>
+      </button>
+      <a href="https://wa.me/5511964972025" target="_blank" class="w-full px-4 py-4 flex items-center justify-between">
+        <div>
+          <p class="font-semibold text-sm">Falar no WhatsApp</p>
+          <p class="text-xs text-muted">(11) 96497-2025</p>
+        </div>
+        <span class="text-muted text-lg">&rsaquo;</span>
+      </a>
+      <a href="https://instagram.com/brunaramoscabeleireira" target="_blank" class="w-full px-4 py-4 flex items-center justify-between">
+        <div>
+          <p class="font-semibold text-sm">Instagram</p>
+          <p class="text-xs text-muted">@brunaramoscabeleireira</p>
+        </div>
+        <span class="text-muted text-lg">&rsaquo;</span>
+      </a>
+      <div class="px-4 py-4">
+        <p class="font-semibold text-sm">Endereço</p>
+        <p class="text-xs text-muted">Rua Luigi Caruso, 16 - Jd São Noberto</p>
+      </div>
+    </div>
+    <p class="text-center text-xs text-muted pt-2">Bruna Ramos Beauty Studio • v2.0</p>
+  </section>
+
+  <!-- TELA: PAINEL DA DONA -->
+  <section id="view-owner" class="hidden px-4 pt-6 pb-6 space-y-4 fade-in">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold">Painel da Dona</h1>
+        <p class="text-xs text-muted">Controle de atendimentos e serviços</p>
+      </div>
+      <button onclick="switchTab('menu')" class="px-3 py-1.5 rounded-full bg-surface border border-charcoal/10 text-xs font-semibold">Sair</button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5">
+        <p class="text-xs text-muted">Atendimentos ativos</p>
+        <p id="kpi-count" class="text-2xl font-bold text-charcoal mt-1">0</p>
+      </div>
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5">
+        <p class="text-xs text-muted">Previsão / Concluído</p>
+        <p id="kpi-revenue" class="text-2xl font-bold text-rosebrand mt-1">R$ 0</p>
+      </div>
+    </div>
+
+    <div class="flex bg-surface rounded-xl p-1 border border-charcoal/5 text-xs font-bold">
+      <button id="owner-tab-agenda" onclick="setOwnerTab('agenda')" class="flex-1 py-2.5 rounded-lg bg-rosebrand text-white">Agenda</button>
+      <button id="owner-tab-servicos" onclick="setOwnerTab('servicos')" class="flex-1 py-2.5 rounded-lg text-muted">Serviços</button>
+    </div>
+
+    <div id="owner-agenda-panel" class="space-y-3"></div>
+
+    <div id="owner-servicos-panel" class="hidden space-y-3">
+      <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2.5">
+        <h3 class="font-bold text-sm">Adicionar novo serviço</h3>
+        <input id="new-srv-name" type="text" placeholder="Nome (ex: Escova modelada)" class="w-full min-h-[46px] bg-bg rounded-xl px-3 text-sm border border-charcoal/10" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="new-srv-price" type="number" placeholder="Preço (R$)" class="w-full min-h-[46px] bg-bg rounded-xl px-3 text-sm border border-charcoal/10" />
+          <input id="new-srv-dur" type="number" placeholder="Minutos" class="w-full min-h-[46px] bg-bg rounded-xl px-3 text-sm border border-charcoal/10" />
+        </div>
+        <select id="new-srv-cat" class="w-full min-h-[46px] bg-bg rounded-xl px-3 text-sm border border-charcoal/10">
+          <option value="Cabelo">Cabelo</option>
+          <option value="Pedicure / Unhas">Pedicure / Unhas</option>
+          <option value="Combos">Combos</option>
+        </select>
+        <button onclick="addService()" class="w-full min-h-[46px] bg-rosebrand text-white font-bold rounded-xl text-sm">Salvar serviço</button>
+      </div>
+      <div id="owner-services-list" class="space-y-2"></div>
+    </div>
+  </section>
+
+  <!-- MODAL: PIN DA DONA -->
+  <div id="pin-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-surface rounded-2xl p-5 w-full max-w-xs space-y-4">
+      <h3 class="font-bold text-lg text-center">Área da Dona</h3>
+      <p class="text-xs text-muted text-center">Digite o PIN de acesso (padrão: <strong>1234</strong>)</p>
+      <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" class="w-full min-h-[52px] text-center text-xl tracking-widest bg-bg border border-charcoal/15 rounded-xl outline-none focus:border-rosebrand" />
+      <p id="pin-error" class="hidden text-xs text-red-600 text-center font-medium">PIN incorreto.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closePinModal()" class="py-3 rounded-xl bg-bg font-semibold text-sm">Cancelar</button>
+        <button onclick="verifyPin()" class="py-3 rounded-xl bg-rosebrand text-white font-bold text-sm">Entrar</button>
+      </div>
+    </div>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./supabase-config.js"></script>
-  <script>
-    "use strict";
-    const STORAGE = {
-      customerBookings: "br_studio_customer_bkg_v2"
-    };
-    const DEFAULT_CONFIG = {
-      name: "Bruna Ramos Beauty Studio",
-      subtitle: "Cabeleireira • Manicure • Pedicure",
-      whatsapp: "5511964972025",
-      instagram: "@brunaramoscabeleireira",
-      address: "Rua Luigi Caruso, 16 - Jd São Noberto",
-      openingTime: "09:00",
-      closingTime: "18:00"
-    };
-    const DEFAULT_SERVICES = [
-      { id: "corte-escova", name: "Corte + escova", category: "Cabelo", price: 90, duration: 90, description: "Corte personalizado e finalização com escova." },
-      { id: "coloracao", name: "Coloração", category: "Cabelo", price: 180, duration: 150, description: "Cor e brilho com atendimento personalizado." },
-      { id: "manicure", name: "Manicure", category: "Pedicure / Unhas", price: 40, duration: 60, description: "Cuidado completo para suas unhas." },
-      { id: "pedicure", name: "Pedicure", category: "Pedicure / Unhas", price: 45, duration: 60, description: "Um momento de cuidado para os seus pés." },
-      { id: "combo-beleza", name: "Combo beleza", category: "Combos", price: 115, duration: 150, description: "Manicure e pedicure para sair renovada." }
-    ];
-    const app = document.getElementById("app");
-    const state = { view: "home", filter: "Todos", serviceId: null, editBookingId: null, selectedDate: null, selectedSlot: null, editServiceId: null, notice: "", busySlots: [], busyDate: null, ownerError: "" };
-    let supabaseClient;
-    let ownerAuthenticated = false;
-    let config = structuredClone(DEFAULT_CONFIG);
-    let services = structuredClone(DEFAULT_SERVICES);
-    let bookings = [];
-    let customerBookings = loadValue(STORAGE.customerBookings, []);
 
-    function loadValue(key, fallback) {
-      try {
-        const raw = sessionStorage.getItem(key);
-        if (raw === null) {
-          sessionStorage.setItem(key, JSON.stringify(fallback));
-          return structuredClone(fallback);
-        }
-        const value = JSON.parse(raw);
-        if (!Array.isArray(value)) throw new Error("A lista de agendamentos locais não é válida.");
-        return value;
-      } catch (error) {
-        console.error(`Não foi possível carregar ${key}.`, error);
-        setTimeout(() => alert("Não foi possível ler os agendamentos desta sessão do navegador."), 0);
-        return structuredClone(fallback);
-      }
-    }
-    function saveValue(key, value) {
-      try {
-        sessionStorage.setItem(key, JSON.stringify(value));
-        return true;
-      } catch (error) {
-        console.error(`Não foi possível salvar ${key}.`, error);
-        alert("Não foi possível salvar seus agendamentos nesta sessão do navegador.");
-        return false;
-      }
-    }
-    function escapeHtml(value) {
-      return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-    }
-    function money(value) {
-      return Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    }
-    function apiErrorMessage(error) {
-      const message = String(error?.message || error || "");
-      if (message.includes("SLOT_TAKEN") || message.includes("no_overlapping_active_bookings")) return "Esse horário acabou de ser reservado. Escolha outro.";
-      if (message.includes("INVALID_APPOINTMENT_TIME") || message.includes("OUTSIDE_BUSINESS_HOURS")) return "Esse horário não está disponível.";
-      if (message.includes("SERVICE_UNAVAILABLE")) return "Esse serviço não está mais disponível.";
-      return "Não foi possível concluir a operação. Tente novamente.";
-    }
-    function configFromRow(row) {
-      return {
-        name: row.name,
-        subtitle: row.subtitle,
-        whatsapp: row.whatsapp,
-        instagram: row.instagram,
-        address: row.address,
-        openingTime: String(row.opening_time).slice(0, 5),
-        closingTime: String(row.closing_time).slice(0, 5)
-      };
-    }
-    function bookingFromRow(row) {
-      return {
-        id: row.id,
-        serviceId: row.service_id,
-        serviceName: row.service_name,
-        name: row.customer_name,
-        phone: row.customer_phone,
-        date: row.appointment_date,
-        time: String(row.appointment_time).slice(0, 5),
-        duration: Number(row.duration),
-        price: Number(row.price),
-        status: row.status
-      };
-    }
-    async function loadPublicData() {
-      const [{ data: configRow, error: configError }, { data: serviceRows, error: servicesError }] = await Promise.all([
-        supabaseClient.from("studio_config").select("*").eq("id", true).single(),
-        supabaseClient.from("services").select("*").eq("is_active", true).order("created_at")
-      ]);
-      if (configError) throw configError;
-      if (servicesError) throw servicesError;
-      if (!configRow) throw new Error("O perfil do studio ainda não foi configurado no banco.");
-      config = configFromRow(configRow);
-      services = serviceRows.map(service => ({
-        id: service.id,
-        name: service.name,
-        category: service.category,
-        price: Number(service.price),
-        duration: Number(service.duration),
-        description: service.description
-      }));
-    }
-    async function loadBusySlots(date) {
-      const { data, error } = await supabaseClient.rpc("get_busy_slots", { p_date: date });
-      if (error) throw error;
-      state.busyDate = date;
-      state.busySlots = data.map(slot => ({
-        time: String(slot.appointment_time).slice(0, 5),
-        duration: Number(slot.duration)
-      }));
-    }
-    async function loadOwnerBookings() {
-      const { data, error } = await supabaseClient
-        .from("bookings")
-        .select("*")
-        .order("appointment_date")
-        .order("appointment_time");
-      if (error) throw error;
-      bookings = data.map(bookingFromRow);
-    }
-    async function checkOwnerAccess() {
-      const { data, error } = await supabaseClient.rpc("is_studio_owner");
-      if (error) throw error;
-      ownerAuthenticated = data === true;
-      return ownerAuthenticated;
-    }
-    function showStartupError(error) {
-      console.error("Falha ao conectar ao Supabase.", error);
-      app.innerHTML = `<section class="empty-card" role="alert"><h1 class="page-title">Não foi possível carregar o app</h1><p>Confira a conexão com o Supabase e se o arquivo <code>supabase/schema.sql</code> já foi executado no projeto.</p></section>`;
-    }
-    async function initialize() {
-      const settings = window.BR_STUDIO_SUPABASE_CONFIG;
-      if (!window.supabase?.createClient || !settings?.url || !settings?.publishableKey) {
-        showStartupError(new Error("Configuração do Supabase ausente."));
-        return;
-      }
-      try {
-        supabaseClient = window.supabase.createClient(settings.url, settings.publishableKey);
-        supabaseClient.auth.onAuthStateChange(event => {
-          if (event === "SIGNED_OUT") {
-            ownerAuthenticated = false;
-            bookings = [];
-            if (state.view === "owner") render();
-          }
-        });
-        const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
-        if (sessionError) throw sessionError;
-        await loadPublicData();
-        if (session) {
-          try {
-            if (await checkOwnerAccess()) await loadOwnerBookings();
-            else await supabaseClient.auth.signOut();
-          } catch (error) {
-            console.error("Não foi possível validar a sessão da dona.", error);
-            await supabaseClient.auth.signOut();
-            ownerAuthenticated = false;
-            bookings = [];
-          }
-        }
-        render();
-      } catch (error) {
-        showStartupError(error);
-      }
-    }
-    function localDateString(date = new Date()) {
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, "0");
-      const day = String(date.getDate()).padStart(2, "0");
-      return `${year}-${month}-${day}`;
-    }
-    function formatDate(date) {
-      if (!date) return "";
-      return new Date(`${date}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
-    }
-    function serviceById(id) { return services.find(service => service.id === id); }
-    function messageLink(message) {
-      return `https://wa.me/${encodeURIComponent(config.whatsapp.replace(/\D/g, ""))}?text=${encodeURIComponent(message)}`;
-    }
-    function setView(view) {
-      state.view = view;
-      state.notice = "";
-      render();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-    function serviceCard(service) {
-      return `<article class="service-card">
-        <div class="service-top"><div><h3>${escapeHtml(service.name)}</h3><p>${escapeHtml(service.description)}</p></div><span class="booking-status">${escapeHtml(service.category)}</span></div>
-        <div class="service-meta"><span class="price">${money(service.price)}</span><span class="duration">${Number(service.duration)} min</span><button class="primary small-button" type="button" data-book-service="${escapeHtml(service.id)}">Agendar</button></div>
-      </article>`;
-    }
-    function homeView() {
-      const visibleServices = services.filter(service => state.filter === "Todos" || service.category === state.filter);
-      const banner = `<img class="hero-image" src="logo-banner.png" alt="" data-banner />`;
-      return `<section class="hero">${banner}<div class="hero-shade"></div><div class="hero-copy">
-        <div class="eyebrow">Seu momento de cuidado</div><h1>${escapeHtml(config.name)}</h1>
-        <p>Beleza, carinho e autoestima em cada detalhe. Escolha seu serviço e reserve seu horário.</p>
-      </div></section>
-      <div class="section-head"><div><h2>Nossos serviços</h2><p>Encontre seu próximo momento especial</p></div></div>
-      <div class="filters" role="group" aria-label="Filtrar serviços">
-        ${["Todos", "Cabelo", "Pedicure / Unhas", "Combos"].map(category => `<button class="chip ${state.filter === category ? "active" : ""}" type="button" data-filter="${escapeHtml(category)}">${escapeHtml(category)}</button>`).join("")}
+  <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
+  <nav class="bottom-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-surface border-t border-charcoal/10 flex z-40">
+    <button onclick="switchTab('home')" id="nav-home" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-rosebrand">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+      <span class="text-[11px] font-semibold">Início</span>
+    </button>
+    <button onclick="switchTab('appointments')" id="nav-appointments" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-muted">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span class="text-[11px] font-medium">Agendamentos</span>
+    </button>
+    <button onclick="switchTab('menu')" id="nav-menu" class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-muted">
+      <div class="w-5 h-5 rounded-full overflow-hidden border border-gold">
+        <img src="14186.png" alt="Menu" class="w-full h-full object-cover" onerror="this.style.display='none';" />
       </div>
-      <section class="service-list">${visibleServices.length ? visibleServices.map(serviceCard).join("") : `<div class="empty-card">Nenhum serviço nesta categoria no momento.</div>`}</section>
-      <section class="location-card"><span class="pin">⌖</span><div><strong>Estamos esperando por você</strong><span>${escapeHtml(config.address)}</span></div></section>
-      <p class="footer-note">Siga <a href="https://instagram.com/${encodeURIComponent(config.instagram.replace(/^@/, ""))}" target="_blank" rel="noopener noreferrer">${escapeHtml(config.instagram)}</a> · <a href="${messageLink("Olá! Gostaria de saber mais sobre os serviços.")}" target="_blank" rel="noopener noreferrer">Fale pelo WhatsApp</a></p>`;
-    }
-    function detailView() {
-      const service = serviceById(state.serviceId);
-      if (!service) return homeView();
-      return `<button class="text-button back-row" type="button" data-view="home">← Voltar aos serviços</button>
-        <div class="eyebrow">${escapeHtml(service.category)}</div><h1 class="page-title">${escapeHtml(service.name)}</h1>
-        <p class="helper">${escapeHtml(service.description)}</p>
-        <div class="panel-card"><div class="row-between"><span>Investimento</span><strong class="price">${money(service.price)}</strong></div><p class="helper">Duração aproximada: ${Number(service.duration)} minutos.</p></div>
-        <button class="primary full" type="button" data-start-booking="${escapeHtml(service.id)}">Escolher data e horário</button>`;
-    }
-    function timeToMinutes(time) {
-      const [hours, minutes] = time.split(":").map(Number);
-      return hours * 60 + minutes;
-    }
-    function availableSlots(service, date) {
-      if (!date || state.busyDate !== date) return [];
-      const weekday = new Date(`${date}T12:00:00`).getDay();
-      if (weekday === 0) return [];
-      const start = timeToMinutes(config.openingTime);
-      const close = timeToMinutes(config.closingTime);
-      const result = [];
-      for (let minutes = start; minutes + Number(service.duration) <= close; minutes += 30) {
-        const time = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-        const requestedEnd = minutes + Number(service.duration);
-        const conflict = state.busySlots.some(booking => {
-          const bookedStart = timeToMinutes(booking.time);
-          const bookedEnd = bookedStart + Number(booking.duration);
-          return minutes < bookedEnd && requestedEnd > bookedStart;
-        });
-        const inPast = date === localDateString() && minutes <= new Date().getHours() * 60 + new Date().getMinutes();
-        if (!conflict && !inPast) result.push(time);
-      }
-      return result;
-    }
-    function bookingView() {
-      const editing = customerBookings.find(booking => booking.id === state.editBookingId);
-      const service = editing ? serviceById(editing.serviceId) : serviceById(state.serviceId);
-      if (!service) return bookingsView();
-      const dateValue = state.selectedDate || editing?.date || localDateString();
-      const slots = availableSlots(service, dateValue);
-      const selected = state.selectedSlot && slots.includes(state.selectedSlot) ? state.selectedSlot : (editing?.time && slots.includes(editing.time) ? editing.time : "");
-      return `<button class="text-button back-row" type="button" data-view="${editing ? "bookings" : "detail"}">← Voltar</button>
-        <div class="eyebrow">${editing ? "Alterar horário" : "Novo agendamento"}</div>
-        <h1 class="page-title">${editing ? "Reagendar" : escapeHtml(service.name)}</h1>
-        <div class="notice">${escapeHtml(service.name)} · ${money(service.price)} · ${Number(service.duration)} minutos</div>
-        <form id="booking-form" class="form-grid">
-          <div class="field"><label for="customer-name">Seu nome</label><input id="customer-name" name="name" autocomplete="name" required maxlength="80" value="${escapeHtml(editing?.name || "")}" /></div>
-          <div class="field"><label for="customer-phone">WhatsApp para contato</label><input id="customer-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" placeholder="(11) 99999-9999" value="${escapeHtml(editing?.phone || "")}" /></div>
-          <div class="field"><label for="booking-date">Data (segunda a sábado)</label><input id="booking-date" name="date" type="date" min="${localDateString()}" required value="${escapeHtml(dateValue)}" /></div>
-          <div><div class="row-between"><strong style="font-size:12px">Horários disponíveis</strong><span class="duration">${escapeHtml(config.openingTime)}–${escapeHtml(config.closingTime)}</span></div>
-            <div class="slot-grid" id="slot-grid">${slots.map(slot => `<button type="button" class="slot ${slot === selected ? "selected" : ""}" data-slot="${slot}" aria-pressed="${slot === selected}">${slot}</button>`).join("") || `<p class="helper">Não há horários disponíveis nesta data.</p>`}</div>
-          </div>
-          ${state.notice ? `<p class="notice" role="alert">${escapeHtml(state.notice)}</p>` : ""}
-          <input type="hidden" name="time" value="${escapeHtml(selected)}" />
-          <button class="primary full" type="submit" ${selected ? "" : "disabled"}>${editing ? "Salvar novo horário" : "Confirmar agendamento"}</button>
-          ${!slots.length ? `<a class="secondary full" href="${messageLink(`Olá! Gostaria de entrar na lista de espera para ${service.name} em ${formatDate(dateValue)}.`)}" target="_blank" rel="noopener noreferrer">Entrar na lista de espera</a>` : ""}
-          <p class="helper">O pedido será registrado na agenda do studio. Seus dados para acompanhar ficam salvos somente neste navegador.</p>
-        </form>`;
-    }
-    function bookingsView() {
-      const upcoming = customerBookings.filter(booking => booking.status !== "cancelled").sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
-      const cards = upcoming.map(booking => {
-        const service = serviceById(booking.serviceId);
-        return `<article class="booking-card"><div class="booking-top"><div><h3>${escapeHtml(service?.name || "Serviço indisponível")}</h3><p>${escapeHtml(booking.name)} · ${escapeHtml(booking.phone)}</p></div><span class="booking-status">${booking.status === "confirmed" ? "Confirmado" : "Solicitado"}</span></div>
-          <p style="margin-top:9px">${escapeHtml(formatDate(booking.date))} às ${escapeHtml(booking.time)} · ${money(booking.price)}</p>
-          <div class="booking-actions"><a class="secondary small-button" href="${messageLink(`Olá! Gostaria de confirmar meu agendamento no Bruna Ramos Beauty Studio.\nServiço: ${service?.name || "Serviço"}\nData: ${formatDate(booking.date)} às ${booking.time}\nValor: ${money(booking.price)}\nNome: ${booking.name}\nWhatsApp: ${booking.phone}`)}" target="_blank" rel="noopener noreferrer">WhatsApp</a><button class="secondary small-button" type="button" data-reschedule="${escapeHtml(booking.id)}">Reagendar</button><button class="danger-button small-button" type="button" data-cancel="${escapeHtml(booking.id)}">Cancelar</button></div>
-        </article>`;
-      }).join("");
-      const cancelled = customerBookings.filter(booking => booking.status === "cancelled");
-      return `<div class="eyebrow">Sua agenda</div><h1 class="page-title">Meus agendamentos</h1>
-        <p class="helper">Aqui aparecem apenas os agendamentos desta aba do navegador.</p>
-        <section class="booking-list" style="margin-top:15px">${cards || `<div class="empty-card">Você ainda não tem agendamentos ativos.<br />Escolha um serviço para reservar seu horário.</div>`}</section>
-        ${cancelled.length ? `<p class="helper" style="margin-top:18px">${cancelled.length} agendamento(s) cancelado(s) oculto(s).</p>` : ""}`;
-    }
-    function menuView() {
-      return `<div class="eyebrow">Bruna Ramos Beauty Studio</div><h1 class="page-title">Menu</h1>
-        <div class="menu-list">
-          <button class="menu-link" type="button" data-view="home"><span>Ver serviços e agendar</span><span>›</span></button>
-          <button class="menu-link" type="button" data-view="bookings"><span>Meus agendamentos</span><span>›</span></button>
-          <a class="menu-link" href="${messageLink("Olá! Gostaria de falar com o Bruna Ramos Beauty Studio.")}" target="_blank" rel="noopener noreferrer"><span>Falar pelo WhatsApp</span><span>›</span></a>
-          <a class="menu-link" href="https://instagram.com/${encodeURIComponent(config.instagram.replace(/^@/, ""))}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(config.instagram)}</span><span>›</span></a>
-          <button class="menu-link" type="button" data-view="owner"><span>Painel da Dona</span><span>›</span></button>
-        </div>
-        <section class="location-card"><span class="pin">⌖</span><div><strong>Endereço</strong><span>${escapeHtml(config.address)}</span></div></section>
-        <p class="footer-note">Agendamentos sincronizados com a agenda do studio. Seus dados pessoais não ficam visíveis para outros clientes.</p>`;
-    }
-    function ownerView() {
-        if (!ownerAuthenticated) {
-          return `<button class="text-button back-row" type="button" data-view="menu">← Voltar ao menu</button>
-            <div class="eyebrow">Área administrativa protegida</div><h1 class="page-title">Painel da Dona</h1>
-            <div class="notice">Entre com o e-mail e a senha cadastrados para a proprietária. Clientes podem agendar sem criar conta.</div>
-            <form id="owner-login-form" class="form-grid">
-              <div class="field"><label for="owner-email">E-mail</label><input id="owner-email" name="email" type="email" autocomplete="username" required /></div>
-              <div class="field"><label for="owner-password">Senha</label><input id="owner-password" name="password" type="password" autocomplete="current-password" required /></div>
-              <button class="primary full" type="submit">Entrar no painel</button>
-              <p class="helper" id="owner-login-error" role="alert">${escapeHtml(state.ownerError)}</p>
-            </form>`;
-        }
-      const today = localDateString();
-      const active = bookings.filter(booking => booking.status !== "cancelled");
-      const todayCount = active.filter(booking => booking.date === today).length;
-      const futureCount = active.filter(booking => booking.date >= today).length;
-      return `<button class="text-button back-row" type="button" data-view="menu">← Voltar ao menu</button>
-          <div class="row-between"><div><div class="eyebrow">Área administrativa protegida</div><h1 class="page-title">Painel da Dona</h1></div><button class="secondary small-button" type="button" data-owner-signout>Sair</button></div>
-          <div class="notice">Agenda sincronizada com o Supabase. Os clientes não conseguem consultar os dados uns dos outros.</div>
-        <div class="kpi-grid"><div class="kpi"><strong>${active.length}</strong><span>agendamentos ativos</span></div><div class="kpi"><strong>${todayCount}</strong><span>para hoje</span></div><div class="kpi"><strong>${futureCount}</strong><span>próximos</span></div></div>
-          <section class="panel-card"><h3>Agendamentos</h3>
-            <div class="booking-list">${bookings.map(booking => `<article class="booking-card"><div class="booking-top"><div><h3>${escapeHtml(booking.serviceName)}</h3><p>${escapeHtml(booking.name)} · ${escapeHtml(booking.phone)}</p></div><span class="booking-status">${booking.status === "confirmed" ? "Confirmado" : booking.status === "cancelled" ? "Cancelado" : "Solicitado"}</span></div>
-              <p style="margin-top:9px">${escapeHtml(formatDate(booking.date))} às ${escapeHtml(booking.time)} · ${money(booking.price)}</p>
-              ${booking.status === "pending" ? `<div class="booking-actions"><button class="primary small-button" type="button" data-owner-confirm="${escapeHtml(booking.id)}">Confirmar</button><button class="danger-button small-button" type="button" data-owner-cancel="${escapeHtml(booking.id)}">Cancelar</button></div>` : ""}</article>`).join("") || `<div class="empty-card">Ainda não há agendamentos.</div>`}</div>
-          </section>
-        <section class="panel-card"><h3>Dados do studio</h3><form id="config-form" class="form-grid">
-          <div class="field"><label for="cfg-name">Nome</label><input id="cfg-name" name="name" required value="${escapeHtml(config.name)}" /></div>
-          <div class="field"><label for="cfg-subtitle">Subtítulo</label><input id="cfg-subtitle" name="subtitle" value="${escapeHtml(config.subtitle)}" /></div>
-          <div class="field"><label for="cfg-whatsapp">WhatsApp (com código do país)</label><input id="cfg-whatsapp" name="whatsapp" inputmode="tel" required value="${escapeHtml(config.whatsapp)}" /></div>
-          <div class="field"><label for="cfg-instagram">Instagram</label><input id="cfg-instagram" name="instagram" value="${escapeHtml(config.instagram)}" /></div>
-          <div class="field"><label for="cfg-address">Endereço</label><input id="cfg-address" name="address" value="${escapeHtml(config.address)}" /></div>
-          <div class="row-between"><div class="field" style="flex:1"><label for="cfg-open">Abre</label><input id="cfg-open" name="openingTime" type="time" required value="${escapeHtml(config.openingTime)}" /></div><div class="field" style="flex:1"><label for="cfg-close">Fecha</label><input id="cfg-close" name="closingTime" type="time" required value="${escapeHtml(config.closingTime)}" /></div></div>
-          <button class="primary full" type="submit">Salvar dados</button>
-        </form></section>
-        <section class="panel-card"><h3>${state.editServiceId ? "Editar serviço" : "Cadastrar serviço"}</h3>
-          <form id="service-form" class="form-grid">
-            <input type="hidden" name="id" value="${escapeHtml(state.editServiceId || "")}" />
-            <div class="field"><label for="svc-name">Nome do serviço</label><input id="svc-name" name="name" required maxlength="80" value="${escapeHtml(serviceById(state.editServiceId)?.name || "")}" /></div>
-            <div class="field"><label for="svc-category">Categoria</label><select id="svc-category" name="category">${["Cabelo", "Pedicure / Unhas", "Combos"].map(category => `<option ${serviceById(state.editServiceId)?.category === category ? "selected" : ""}>${escapeHtml(category)}</option>`).join("")}</select></div>
-            <div class="row-between"><div class="field" style="flex:1"><label for="svc-price">Preço (R$)</label><input id="svc-price" name="price" type="number" min="0" step="0.01" required value="${escapeHtml(serviceById(state.editServiceId)?.price ?? "")}" /></div><div class="field" style="flex:1"><label for="svc-duration">Duração (min)</label><input id="svc-duration" name="duration" type="number" min="15" step="15" required value="${escapeHtml(serviceById(state.editServiceId)?.duration ?? 60)}" /></div></div>
-            <div class="field"><label for="svc-description">Descrição</label><textarea id="svc-description" name="description" maxlength="240">${escapeHtml(serviceById(state.editServiceId)?.description || "")}</textarea></div>
-            <div class="row-between"><button class="primary" type="submit">${state.editServiceId ? "Salvar alterações" : "Adicionar serviço"}</button>${state.editServiceId ? `<button class="secondary" type="button" data-cancel-edit>Cancelar edição</button>` : ""}</div>
-          </form>
-          <div style="margin-top:18px">${services.map(service => `<div class="panel-service"><div><strong>${escapeHtml(service.name)}</strong><small>${escapeHtml(service.category)} · ${money(service.price)} · ${Number(service.duration)} min</small></div><div class="booking-actions" style="margin:0"><button class="secondary small-button" type="button" data-edit-service="${escapeHtml(service.id)}">Editar</button><button class="danger-button small-button" type="button" data-delete-service="${escapeHtml(service.id)}" aria-label="Excluir ${escapeHtml(service.name)}">Excluir</button></div></div>`).join("") || `<p class="helper">Nenhum serviço cadastrado.</p>`}</div>
-        </section>
-        <p class="footer-note">Acesso restrito à proprietária autenticada.</p>`;
-    }
-    function render() {
-      document.getElementById("header-name").textContent = config.name;
-      document.querySelector(".brand-subtitle").textContent = config.subtitle;
-      const views = { home: homeView, detail: detailView, booking: bookingView, bookings: bookingsView, menu: menuView, owner: ownerView };
-      app.innerHTML = (views[state.view] || homeView)();
-      document.querySelectorAll(".nav-button").forEach(button => button.classList.toggle("active", button.dataset.view === state.view || (state.view === "detail" && button.dataset.view === "home")));
-      setupImages();
-      if (state.view === "booking") bindBookingForm();
-      if (state.view === "owner") bindOwnerForms();
-    }
-    function setupImages() {
-      const avatarImg = document.querySelector(".avatar img");
-      if (avatarImg) avatarImg.onerror = () => { avatarImg.remove(); };
-      const banner = document.querySelector("[data-banner]");
-      if (banner) {
-        banner.onerror = () => {
-          if (banner.dataset.fallback !== "square") {
-            banner.dataset.fallback = "square";
-            banner.src = "logo-quadrada.png";
-          } else {
-            banner.remove();
-            const monogram = document.createElement("div");
-            monogram.setAttribute("aria-hidden", "true");
-            monogram.style.cssText = "position:absolute;inset:0;display:grid;place-items:center;background:#171313;color:#b88b4a;font:700 86px 'Cormorant Garamond',serif;letter-spacing:.08em";
-            monogram.textContent = "BR";
-            document.querySelector(".hero").prepend(monogram);
-          }
-        };
-      }
-    }
-    function bindBookingForm() {
-      const form = document.getElementById("booking-form");
-      const dateInput = form.elements.date;
-      dateInput.addEventListener("change", async () => {
-        state.selectedDate = dateInput.value;
-        state.selectedSlot = null;
-        state.notice = "";
-        try {
-          await loadBusySlots(dateInput.value);
-          render();
-        } catch (error) {
-          state.notice = apiErrorMessage(error);
-          render();
-        }
-      });
-      document.getElementById("slot-grid").addEventListener("click", event => {
-        const button = event.target.closest("[data-slot]");
-        if (!button) return;
-        state.selectedSlot = button.dataset.slot;
-        render();
-      });
-      form.addEventListener("submit", async event => {
-        event.preventDefault();
-        if (!form.reportValidity()) return;
-        const data = new FormData(form);
-        const time = String(data.get("time") || "");
-        const date = String(data.get("date"));
-        const editing = customerBookings.find(booking => booking.id === state.editBookingId);
-        const service = editing ? serviceById(editing.serviceId) : serviceById(state.serviceId);
-        if (!service || !availableSlots(service, date).includes(time)) {
-          alert("Esse horário acabou de ficar indisponível. Escolha outro horário.");
-          state.selectedSlot = null;
-          render();
-          return;
-        }
-        try {
-          const name = String(data.get("name")).trim();
-          const phone = String(data.get("phone")).trim();
-          let booking;
-          if (editing) {
-            const { data: updated, error } = await supabaseClient.rpc("reschedule_my_booking", {
-              p_booking_id: editing.id,
-              p_manage_token: editing.manageToken,
-              p_customer_name: name,
-              p_customer_phone: phone,
-              p_appointment_date: date,
-              p_appointment_time: time
-            });
-            if (error) throw error;
-            if (!updated) throw new Error("BOOKING_NOT_FOUND");
-            booking = { ...editing, date, time, name, phone, status: "pending" };
-            customerBookings = customerBookings.map(item => item.id === editing.id ? booking : item);
-          } else {
-            const { data: created, error } = await supabaseClient.rpc("create_booking", {
-              p_service_id: service.id,
-              p_customer_name: name,
-              p_customer_phone: phone,
-              p_appointment_date: date,
-              p_appointment_time: time
-            });
-            if (error) throw error;
-            booking = {
-              id: created.id,
-              manageToken: created.manage_token,
-              serviceId: service.id,
-              name,
-              phone,
-              date,
-              time,
-              duration: Number(service.duration),
-              price: Number(service.price),
-              status: "pending"
-            };
-            customerBookings = [...customerBookings, booking];
-          }
-          saveValue(STORAGE.customerBookings, customerBookings);
-          state.editBookingId = null;
-          state.view = "bookings";
-          state.selectedDate = null;
-          state.selectedSlot = null;
-          render();
-        } catch (error) {
-          console.error("Falha ao salvar agendamento.", error);
-          alert(apiErrorMessage(error));
-          await loadBusySlots(date).catch(loadError => console.error("Falha ao atualizar horários.", loadError));
-          render();
-        }
-      });
-    }
-    function bindOwnerForms() {
-      const loginForm = document.getElementById("owner-login-form");
-      if (loginForm) {
-        loginForm.addEventListener("submit", async event => {
-          event.preventDefault();
-          const data = new FormData(loginForm);
-          state.ownerError = "";
-          let authenticated = false;
-          try {
-            const { error } = await supabaseClient.auth.signInWithPassword({
-              email: String(data.get("email")).trim(),
-              password: String(data.get("password"))
-            });
-            if (error) throw error;
-            authenticated = true;
-            if (!await checkOwnerAccess()) {
-              throw new Error("NOT_STUDIO_OWNER");
-            }
-            await loadOwnerBookings();
-            state.ownerError = "";
-            render();
-          } catch (error) {
-            console.error("Falha no acesso ao painel da dona.", error);
-            if (authenticated) {
-              const { error: signOutError } = await supabaseClient.auth.signOut();
-              if (signOutError) console.error("Não foi possível encerrar a sessão não autorizada.", signOutError);
-              ownerAuthenticated = false;
-            }
-            state.ownerError = error.message === "NOT_STUDIO_OWNER"
-              ? "Esta conta não está autorizada a acessar o painel."
-              : authenticated
-                ? "Não foi possível validar a autorização desta conta no Supabase."
-                : "E-mail ou senha inválidos.";
-            render();
-          }
-        });
-        return;
-      }
-      if (!ownerAuthenticated) return;
+      <span class="text-[11px] font-medium">Menu</span>
+    </button>
+  </nav>
+  <script>
+    const SALON_WHATSAPP = '5511964972025';
+    const OWNER_PIN = '1234';
+    const STORAGE_KEYS = {
+      services: 'bruna_ramos_services_v1',
+      bookings: 'bruna_ramos_bookings_v1'
+    };
 
-      document.getElementById("config-form").addEventListener("submit", async event => {
-        event.preventDefault();
-        const data = Object.fromEntries(new FormData(event.currentTarget));
-        if (data.openingTime >= data.closingTime) {
-          alert("O horário de fechamento precisa ser posterior ao horário de abertura.");
-          return;
-        }
-        const next = { ...config, ...data, whatsapp: data.whatsapp.replace(/\D/g, "") };
-        if (!next.whatsapp) { alert("Informe um número válido para o WhatsApp."); return; }
-        try {
-          const { error } = await supabaseClient.from("studio_config").update({
-            name: next.name,
-            subtitle: next.subtitle,
-            whatsapp: next.whatsapp,
-            instagram: next.instagram,
-            address: next.address,
-            opening_time: next.openingTime,
-            closing_time: next.closingTime,
-            updated_at: new Date().toISOString()
-          }).eq("id", true);
-          if (error) throw error;
-          await loadPublicData();
-          render();
-        } catch (error) {
-          console.error("Falha ao salvar dados do studio.", error);
-          alert(apiErrorMessage(error));
-        }
+    const DEFAULT_SERVICES = [
+      { id: 's1', name: 'Corte + escova', category: 'Cabelo', price: 90, duration: 90, desc: 'Corte personalizado e finalização com escova.' },
+      { id: 's2', name: 'Coloração', category: 'Cabelo', price: 180, duration: 150, desc: 'Cor e brilho com atendimento personalizado.' },
+      { id: 's3', name: 'Manicure', category: 'Pedicure / Unhas', price: 40, duration: 60, desc: 'Cuidado completo para suas unhas.' },
+      { id: 's4', name: 'Pedicure', category: 'Pedicure / Unhas', price: 45, duration: 60, desc: 'Um momento de cuidado para os seus pés.' },
+      { id: 's5', name: 'Combo beleza', category: 'Combos', price: 115, duration: 150, desc: 'Manicure e pedicure para sair renovada.' }
+    ];
+
+    const TIME_SLOTS = {
+      morning: ['09:00', '10:00', '11:00'],
+      afternoon: ['13:00', '14:00', '15:00', '16:00', '17:00', '18:00']
+    };
+
+    let services = JSON.parse(localStorage.getItem(STORAGE_KEYS.services)) || DEFAULT_SERVICES;
+    let bookings = JSON.parse(localStorage.getItem(STORAGE_KEYS.bookings)) || [];
+    let selectedCategory = 'Todos';
+    let selectedService = null;
+    let selectedDate = new Date().toISOString().split('T')[0];
+    let selectedTime = null;
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEYS.services, JSON.stringify(services));
+      localStorage.setItem(STORAGE_KEYS.bookings, JSON.stringify(bookings));
+    }
+
+    function formatMoney(v) {
+      return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function switchTab(tab) {
+      ['home', 'services', 'schedule', 'appointments', 'menu', 'owner'].forEach(id => {
+        document.getElementById('view-' + id).classList.add('hidden');
       });
-      document.getElementById("service-form").addEventListener("submit", async event => {
-        event.preventDefault();
-        const data = Object.fromEntries(new FormData(event.currentTarget));
-        const service = {
-          id: data.id || crypto.randomUUID(),
-          name: data.name.trim(),
-          category: data.category,
-          price: Number(data.price),
-          duration: Number(data.duration),
-          description: data.description.trim()
-        };
-        if (!service.name || !Number.isFinite(service.price) || service.price < 0 || !Number.isInteger(service.duration) || service.duration < 15) {
-          alert("Confira o nome, preço e duração do serviço.");
-          return;
-        }
-        try {
-          const { error } = data.id
-            ? await supabaseClient.from("services").update({
-                name: service.name, category: service.category, price: service.price,
-                duration: service.duration, description: service.description
-              }).eq("id", service.id)
-            : await supabaseClient.from("services").insert({
-                id: service.id, name: service.name, category: service.category, price: service.price,
-                duration: service.duration, description: service.description, is_active: true
-              });
-          if (error) throw error;
-          await loadPublicData();
-          state.editServiceId = null;
-          render();
-        } catch (error) {
-          console.error("Falha ao salvar serviço.", error);
-          alert(apiErrorMessage(error));
-        }
+      document.getElementById('view-' + tab).classList.remove('hidden');
+
+      ['home', 'appointments', 'menu'].forEach(id => {
+        const btn = document.getElementById('nav-' + id);
+        btn.classList.remove('text-rosebrand');
+        btn.classList.add('text-muted');
+      });
+      const activeNav = tab === 'services' || tab === 'schedule' ? 'home' : tab === 'owner' ? 'menu' : tab;
+      document.getElementById('nav-' + activeNav).classList.add('text-rosebrand');
+      document.getElementById('nav-' + activeNav).classList.remove('text-muted');
+
+      if (tab === 'home') updateHomeCard();
+      if (tab === 'services') renderServices();
+      if (tab === 'appointments') renderAppointments();
+      if (tab === 'owner') renderOwnerPanel();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setServiceSubTab(sub) {
+      ['lista', 'detalhes', 'avaliacoes'].forEach(s => {
+        document.getElementById('service-sub-' + s).classList.add('hidden');
+        document.getElementById('subtab-' + s).classList.remove('tab-active');
+        document.getElementById('subtab-' + s).classList.add('text-muted');
+      });
+      document.getElementById('service-sub-' + sub).classList.remove('hidden');
+      document.getElementById('subtab-' + sub).classList.add('tab-active');
+      document.getElementById('subtab-' + sub).classList.remove('text-muted');
+    }
+
+    function updateHomeCard() {
+      const todayEl = document.getElementById('today-label');
+      todayEl.textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' });
+      const active = bookings.filter(b => b.status !== 'cancelado');
+      if (active.length) {
+        const last = active[active.length - 1];
+        document.getElementById('last-booking-title').textContent = last.serviceName;
+        document.getElementById('last-booking-sub').textContent = `${last.date.split('-').reverse().join('/')} às ${last.time} • ${last.status}`;
+      } else {
+        document.getElementById('last-booking-title').textContent = 'Bruna Ramos Beauty Studio';
+        document.getElementById('last-booking-sub').textContent = 'Toque para agendar seu horário';
+      }
+    }
+    function renderCategoryPills() {
+      const cats = ['Todos', ...new Set(services.map(s => s.category))];
+      document.getElementById('category-pills').innerHTML = cats.map(c => `
+        <button onclick="selectedCategory='${c}'; renderServices();" class="px-4 py-2 rounded-full border text-xs font-semibold whitespace-nowrap ${selectedCategory === c ? 'pill-active' : 'bg-surface border-charcoal/15 text-charcoal'}">${c}</button>
+      `).join('');
+    }
+
+    function renderServices() {
+      renderCategoryPills();
+      const q = (document.getElementById('service-search').value || '').toLowerCase();
+      const list = services.filter(s =>
+        (selectedCategory === 'Todos' || s.category === selectedCategory) &&
+        (s.name.toLowerCase().includes(q) || (s.desc || '').toLowerCase().includes(q))
+      );
+      document.getElementById('services-list').innerHTML = list.map(s => `
+        <div class="p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-full gold-ring overflow-hidden shrink-0 flex items-center justify-center">
+              <img src="14186.png" alt="BR" class="w-full h-full object-cover" onerror="this.style.display='none';" />
+            </div>
+            <div class="min-w-0">
+              <p class="font-bold text-sm text-charcoal truncate">${s.name}</p>
+              <p class="text-xs text-muted line-clamp-2">${s.desc || s.category}</p>
+              <p class="text-xs font-semibold text-rosebrand mt-1">${formatMoney(s.price)} <span class="text-muted font-normal">• ${s.duration} min</span></p>
+            </div>
+          </div>
+          <button onclick="startSchedule('${s.id}')" class="px-4 py-2.5 rounded-xl bg-rosebrand text-white text-xs font-bold shrink-0">Agendar</button>
+        </div>
+      `).join('') || '<p class="p-6 text-center text-sm text-muted">Nenhum serviço encontrado.</p>';
+
+      const days = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+      document.getElementById('hours-display').innerHTML = days.map(d => `
+        <div class="flex justify-between py-1 border-b border-charcoal/5 last:border-0"><span>${d}</span><span class="font-medium">09:00 - 19:00</span></div>
+      `).join('');
+    }
+
+    function startSchedule(serviceId) {
+      selectedService = services.find(s => s.id === serviceId);
+      selectedTime = null;
+      document.getElementById('selected-service-banner').innerHTML = `
+        <div><p class="font-bold text-sm">${selectedService.name}</p><p class="text-xs text-muted">${formatMoney(selectedService.price)} • ${selectedService.duration} min</p></div>
+        <button onclick="switchTab('services')" class="text-xs text-rosebrand font-bold">Trocar</button>
+      `;
+      document.getElementById('booking-form-card').classList.add('hidden');
+      renderDayStrip();
+      renderTimeSlots();
+      switchTab('schedule');
+    }
+
+    function renderDayStrip() {
+      const base = new Date();
+      document.getElementById('schedule-month').textContent = new Date(selectedDate + 'T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      let html = '';
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(base);
+        d.setDate(base.getDate() + i);
+        const iso = d.toISOString().split('T')[0];
+        const wd = d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+        const active = iso === selectedDate;
+        html += `<button onclick="selectedDate='${iso}'; selectedTime=null; renderDayStrip(); renderTimeSlots();" class="py-2 rounded-xl flex flex-col items-center gap-1 ${active ? 'bg-rosebrand text-white' : 'bg-surface border border-charcoal/10'}">
+          <span class="text-[10px] capitalize opacity-80">${wd}</span>
+          <span class="text-sm font-bold">${d.getDate()}</span>
+        </button>`;
+      }
+      document.getElementById('day-strip').innerHTML = html;
+    }
+
+    function isOccupied(date, time) {
+      return bookings.some(b => b.date === date && b.time === time && b.status !== 'cancelado');
+    }
+
+    function renderTimeSlots() {
+      ['morning', 'afternoon'].forEach(period => {
+        const slots = TIME_SLOTS[period];
+        const avail = slots.filter(t => !isOccupied(selectedDate, t));
+        document.getElementById(period + '-count').textContent = `${avail.length} disponíveis`;
+        document.getElementById(period + '-slots').innerHTML = slots.map(t => {
+          const busy = isOccupied(selectedDate, t);
+          const active = selectedTime === t;
+          if (busy) {
+            return `<button disabled class="py-3 rounded-xl border border-charcoal/10 bg-bg text-muted text-xs line-through">${t}</button>`;
+          }
+          return `<button onclick="selectTime('${t}')" class="py-3 rounded-xl border text-sm font-semibold ${active ? 'bg-rosebrand text-white border-rosebrand' : 'bg-surface border-rosebrand/40 text-charcoal'}">${t}</button>`;
+        }).join('');
       });
     }
-    document.addEventListener("click", async event => {
-      const target = event.target.closest("button");
-      if (!target) return;
-      if (target.dataset.view) { setView(target.dataset.view); return; }
-      if (target.dataset.filter) { state.filter = target.dataset.filter; render(); return; }
-      if (target.dataset.bookService) { state.serviceId = target.dataset.bookService; state.view = "detail"; render(); return; }
-      if (target.dataset.startBooking) {
-        state.serviceId = target.dataset.startBooking;
-        state.editBookingId = null;
-        state.selectedDate = localDateString();
-        state.selectedSlot = null;
-        state.busyDate = null;
-        state.notice = "";
-        state.view = "booking";
-        try {
-          await loadBusySlots(state.selectedDate);
-          render();
-        } catch (error) {
-          state.notice = apiErrorMessage(error);
-          render();
-        }
-        return;
-      }
-      if (target.dataset.reschedule) {
-        const booking = customerBookings.find(item => item.id === target.dataset.reschedule);
-        if (!booking) return;
-        state.editBookingId = target.dataset.reschedule;
-        state.selectedDate = booking.date;
-        state.selectedSlot = null;
-        state.busyDate = null;
-        state.notice = "";
-        state.view = "booking";
-        try {
-          await loadBusySlots(booking.date);
-          render();
-        } catch (error) {
-          state.notice = apiErrorMessage(error);
-          render();
-        }
-        return;
-      }
-      if (target.dataset.cancel) {
-        const booking = customerBookings.find(item => item.id === target.dataset.cancel);
-        if (!booking || !confirm("Deseja cancelar este agendamento?")) return;
-        const { data, error } = await supabaseClient.rpc("cancel_my_booking", {
-          p_booking_id: booking.id,
-          p_manage_token: booking.manageToken
-        });
-        if (error || !data) {
-          console.error("Falha ao cancelar agendamento.", error);
-          alert(apiErrorMessage(error || "BOOKING_NOT_FOUND"));
-          return;
-        }
-        customerBookings = customerBookings.map(item => item.id === booking.id ? { ...item, status: "cancelled" } : item);
-        saveValue(STORAGE.customerBookings, customerBookings);
-        render();
-        return;
-      }
-      if (target.dataset.ownerConfirm || target.dataset.ownerCancel) {
-        const id = target.dataset.ownerConfirm || target.dataset.ownerCancel;
-        const status = target.dataset.ownerConfirm ? "confirmed" : "cancelled";
-        const { error } = await supabaseClient.from("bookings").update({ status }).eq("id", id);
-        if (error) {
-          console.error("Falha ao atualizar agendamento.", error);
-          alert(apiErrorMessage(error));
-          return;
-        }
-        await loadOwnerBookings();
-        render();
-        return;
-      }
-      if (target.dataset.ownerSignout !== undefined) {
-        const { error } = await supabaseClient.auth.signOut();
-        if (error) {
-          console.error("Falha ao sair do painel.", error);
-          alert("Não foi possível encerrar a sessão. Tente novamente.");
-          return;
-        }
-        ownerAuthenticated = false;
-        bookings = [];
-        state.view = "owner";
-        render();
-        return;
-      }
-      if (target.dataset.editService) { state.editServiceId = target.dataset.editService; render(); return; }
-      if (target.dataset.cancelEdit !== undefined) { state.editServiceId = null; render(); return; }
-      if (target.dataset.deleteService) {
-        const service = serviceById(target.dataset.deleteService);
-        if (!service || !confirm(`Excluir o serviço "${service.name}"? Agendamentos existentes serão mantidos.`)) return;
-        const { error } = await supabaseClient.from("services").update({ is_active: false }).eq("id", service.id);
-        if (error) {
-          console.error("Falha ao desativar serviço.", error);
-          alert(apiErrorMessage(error));
-          return;
-        }
-        await loadPublicData();
-        state.editServiceId = null;
-        render();
-      }
-    });
-    window.addEventListener("storage", event => {
-      if (event.key === STORAGE.customerBookings) {
-        customerBookings = loadValue(STORAGE.customerBookings, []);
-        render();
-      }
-    });
-    if ("serviceWorker" in navigator && location.protocol !== "file:") {
-      window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(error => console.error("Não foi possível registrar o service worker.", error)));
+
+    function selectTime(t) {
+      selectedTime = t;
+      renderTimeSlots();
+      document.getElementById('booking-form-card').classList.remove('hidden');
+      document.getElementById('booking-form-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-    app.innerHTML = `<div class="empty-card" role="status">Carregando o app…</div>`;
-    initialize();
+
+    function confirmBooking() {
+      const name = document.getElementById('client-name').value.trim();
+      const phone = document.getElementById('client-phone').value.trim();
+      if (!selectedTime || !name || !phone) return alert('Preencha seu nome, WhatsApp e escolha um horário.');
+      const b = {
+        id: 'b_' + Date.now(),
+        serviceId: selectedService.id,
+        serviceName: selectedService.name,
+        price: selectedService.price,
+        date: selectedDate,
+        time: selectedTime,
+        clientName: name,
+        clientPhone: phone,
+        status: 'pendente'
+      };
+      bookings.push(b);
+      saveData();
+      const msg = encodeURIComponent(`Olá Bruna! Acabei de agendar:\n• Serviço: ${b.serviceName}\n• Data: ${b.date.split('-').reverse().join('/')}\n• Horário: ${b.time}\n• Valor: ${formatMoney(b.price)}\n• Cliente: ${b.clientName}`);
+      window.open(`https://wa.me/${SALON_WHATSAPP}?text=${msg}`, '_blank');
+      switchTab('appointments');
+    }
+
+    function renderAppointments() {
+      const el = document.getElementById('appointments-list');
+      if (!bookings.length) {
+        el.innerHTML = `<div class="bg-surface rounded-2xl p-8 text-center border border-charcoal/5 space-y-2"><p class="font-bold">Nenhum agendamento</p><p class="text-xs text-muted">Escolha um serviço para reservar seu horário.</p><button onclick="switchTab('services')" class="mt-2 px-5 py-2.5 rounded-xl bg-rosebrand text-white text-xs font-bold">Ver serviços</button></div>`;
+        return;
+      }
+      el.innerHTML = [...bookings].reverse().map(b => `
+        <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 flex justify-between items-center gap-3">
+          <div>
+            <p class="font-bold text-sm">${b.serviceName}</p>
+            <p class="text-xs text-muted">${b.date.split('-').reverse().join('/')} às ${b.time} • ${formatMoney(b.price)}</p>
+            <p class="text-[11px] font-semibold mt-1 capitalize ${b.status === 'concluido' ? 'text-green-600' : b.status === 'cancelado' ? 'text-red-500' : 'text-rosebrand'}">${b.status}</p>
+          </div>
+          ${b.status === 'pendente' ? `<button onclick="updateStatus('${b.id}','cancelado')" class="text-xs text-red-500 font-semibold">Cancelar</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function openOwnerPin() {
+      document.getElementById('pin-input').value = '';
+      document.getElementById('pin-error').classList.add('hidden');
+      document.getElementById('pin-modal').classList.remove('hidden');
+    }
+    function closePinModal() { document.getElementById('pin-modal').classList.add('hidden'); }
+    function verifyPin() {
+      if (document.getElementById('pin-input').value === OWNER_PIN) {
+        closePinModal();
+        switchTab('owner');
+      } else {
+        document.getElementById('pin-error').classList.remove('hidden');
+      }
+    }
+
+    function setOwnerTab(t) {
+      document.getElementById('owner-agenda-panel').classList.toggle('hidden', t !== 'agenda');
+      document.getElementById('owner-servicos-panel').classList.toggle('hidden', t !== 'servicos');
+      document.getElementById('owner-tab-agenda').className = t === 'agenda' ? 'flex-1 py-2.5 rounded-lg bg-rosebrand text-white' : 'flex-1 py-2.5 rounded-lg text-muted';
+      document.getElementById('owner-tab-servicos').className = t === 'servicos' ? 'flex-1 py-2.5 rounded-lg bg-rosebrand text-white' : 'flex-1 py-2.5 rounded-lg text-muted';
+    }
+
+    function renderOwnerPanel() {
+      const valid = bookings.filter(b => b.status !== 'cancelado');
+      document.getElementById('kpi-count').textContent = valid.length;
+      document.getElementById('kpi-revenue').textContent = formatMoney(valid.reduce((acc, b) => acc + Number(b.price), 0));
+
+      document.getElementById('owner-agenda-panel').innerHTML = [...bookings].reverse().map(b => `
+        <div class="bg-surface rounded-2xl p-4 border border-charcoal/5 space-y-2">
+          <div class="flex justify-between">
+            <p class="font-bold text-sm">${b.clientName}</p>
+            <span class="text-xs font-bold text-rosebrand">${b.date.split('-').reverse().join('/')} ${b.time}</span>
+          </div>
+          <p class="text-xs text-muted">${b.serviceName} • ${formatMoney(b.price)} • ${b.clientPhone}</p>
+          <div class="flex gap-2 pt-1">
+            <button onclick="updateStatus('${b.id}','concluido')" class="flex-1 py-2 rounded-lg bg-green-600 text-white text-xs font-bold">Concluir</button>
+            <button onclick="updateStatus('${b.id}','cancelado')" class="flex-1 py-2 rounded-lg bg-bg text-red-600 text-xs font-bold">Cancelar</button>
+          </div>
+        </div>
+      `).join('') || '<p class="text-center text-sm text-muted py-6">Nenhum agendamento ainda.</p>';
+
+      document.getElementById('owner-services-list').innerHTML = services.map(s => `
+        <div class="bg-surface rounded-xl p-3 border border-charcoal/5 flex justify-between items-center">
+          <div><p class="font-bold text-sm">${s.name}</p><p class="text-xs text-muted">${s.category} • ${formatMoney(s.price)} • ${s.duration} min</p></div>
+          <button onclick="deleteService('${s.id}')" class="text-xs text-red-500 font-bold">Excluir</button>
+        </div>
+      `).join('');
+    }
+
+    function updateStatus(id, status) {
+      const b = bookings.find(x => x.id === id);
+      if (b) { b.status = status; saveData(); renderAppointments(); renderOwnerPanel(); }
+    }
+
+    function addService() {
+      const name = document.getElementById('new-srv-name').value.trim();
+      const price = Number(document.getElementById('new-srv-price').value);
+      const duration = Number(document.getElementById('new-srv-dur').value);
+      const category = document.getElementById('new-srv-cat').value;
+      if (!name || !price || !duration) return alert('Preencha nome, preço e duração.');
+      services.push({ id: 's_' + Date.now(), name, price, duration, category, desc: '' });
+      saveData();
+      document.getElementById('new-srv-name').value = '';
+      document.getElementById('new-srv-price').value = '';
+      document.getElementById('new-srv-dur').value = '';
+      renderOwnerPanel();
+    }
+
+    function deleteService(id) {
+      services = services.filter(s => s.id !== id);
+      saveData();
+      renderOwnerPanel();
+    }
+
+    updateHomeCard();
   </script>
 </body>
 </html>
