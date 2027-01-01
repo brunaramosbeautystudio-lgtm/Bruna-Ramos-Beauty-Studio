@@ -1,164 +1,195 @@
-// 1. INICIALIZAÇÃO DO SUPABASE
-const SUPABASE_URL = 'https://bxomaaaxluoiilkpyhup.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_TSSvJmmbyg7zUfagVC9Y3A_fk1HzNtZ';
+ // =====================================================
+// BRUNA RAMOS BEAUTY STUDIO - AUTENTICAÇÃO E PERFIL
+// Arquivo: auth.js
+// =====================================================
 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-// Helper para limpar CPF ou telefone (deixa só números)
-function onlyNumbers(str) {
-  return (str || '').replace(/\D/g, '');
+// Garante acesso ao cliente Supabase sem conflitar com o index.html
+function getSupabase() {
+  if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+    return supabaseClient;
+  }
+  if (window.supabaseClient) {
+    return window.supabaseClient;
+  }
+  const cfg = window.BR_STUDIO_SUPABASE_CONFIG || {};
+  if (window.supabase && cfg.url && cfg.publishableKey) {
+    window.supabaseClient = window.supabase.createClient(cfg.url, cfg.publishableKey);
+    return window.supabaseClient;
+  }
+  throw new Error('Supabase não configurado. Verifique o supabase-config.js.');
 }
 
-// 2. LOGIN INTELIGENTE (Aceita E-mail, Telefone ou CPF no mesmo campo)
-async function loginInteligente(identificador, senha) {
-  const input = identificador.trim();
-  let emailParaLogin = input;
-
-  // Se NÃO tiver "@", o usuário digitou CPF ou Telefone
-  if (!input.includes('@')) {
-    const { data: emailEncontrado, error: rpcError } = await supabaseClient
-      .rpc('get_email_by_identifier', { identifier: input });
-
-    if (rpcError) {
-      throw new Error('Erro ao verificar cadastro. Tente novamente.');
-    }
-
-    if (!emailEncontrado) {
-      throw new Error('CPF ou telefone não encontrado.');
-    }
-
-    emailParaLogin = emailEncontrado;
-  }
-
-  // Faz o login oficial no Supabase Auth usando o e-mail resolvido
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email: emailParaLogin,
-    password: senha,
-  });
-
-  if (error) {
-    throw new Error('Credenciais inválidas. Verifique seus dados e senha.');
-  }
-
-  return data.user;
+function apenasNumeros(valor) {
+  return String(valor || '').replace(/\D/g, '');
 }
 
-// 3. CADASTRO DE NOVO CLIENTE (Cria conta + salva perfil no banco)
+// 1. CADASTRAR NOVO CLIENTE (E-mail + Senha + Perfil em `profiles`)
 async function cadastrarCliente({ nome, email, telefone, cpf, senha }) {
-  const { data: authData, error: authError } = await supabaseClient.auth.signUp({
-    email: email.trim().toLowerCase(),
+  const client = getSupabase();
+
+  const emailLimpo = String(email || '').trim().toLowerCase();
+  const phoneLimpo = apenasNumeros(telefone);
+  const cpfLimpo = apenasNumeros(cpf);
+
+  if (!nome || !emailLimpo || !senha) {
+    throw new Error('Preencha nome, e-mail e senha.');
+  }
+  if (!emailLimpo.includes('@')) {
+    throw new Error('No cadastro, informe um e-mail válido.');
+  }
+
+  const { data, error } = await client.auth.signUp({
+    email: emailLimpo,
     password: senha,
+    options: {
+      data: {
+        full_name: nome.trim(),
+        phone: phoneLimpo,
+        cpf: cpfLimpo
+      }
+    }
   });
 
-  if (authError) throw authError;
+  if (error) throw error;
+  const user = data?.user;
 
-  const user = authData.user;
-  if (!user) throw new Error('Não foi possível criar o usuário.');
-
-  const { error: profileError } = await supabaseClient
-    .from('profiles')
-    .insert({
+  if (user) {
+    const { error: profileError } = await client.from('profiles').upsert({
       id: user.id,
-      email: email.trim().toLowerCase(),
+      email: emailLimpo,
       full_name: nome.trim(),
-      phone: onlyNumbers(telefone),
-      cpf: onlyNumbers(cpf),
-      preferences: {}
+      phone: phoneLimpo,
+      cpf: cpfLimpo
     });
-
-  if (profileError) throw profileError;
+    if (profileError) {
+      console.warn('Aviso ao salvar perfil em profiles:', profileError.message);
+    }
+  }
 
   return user;
 }
 
-// 4. LOGOUT
-async function sair() {
-  await supabaseClient.auth.signOut();
-  // 5. BUSCAR PERFIL DO CLIENTE LOGADO (Dados + Endereço + Preferências)
+// 2. LOGIN INTELIGENTE (E-mail, Telefone ou CPF)
+async function loginInteligente(identificador, senha) {
+  const client = getSupabase();
+  const idLimpo = String(identificador || '').trim();
+
+  if (!idLimpo || !senha) {
+    throw new Error('Informe seu e-mail, telefone ou CPF e a senha.');
+  }
+
+  let emailParaLogin = idLimpo.toLowerCase();
+
+  // Se não tiver "@", procura o e-mail correspondente pelo CPF ou telefone na tabela `profiles`
+  if (!idLimpo.includes('@')) {
+    const digitos = apenasNumeros(idLimpo);
+    if (!digitos) {
+      throw new Error('Digite um e-mail, telefone ou CPF válido.');
+    }
+
+    const { data: perfil, error: buscaErr } = await client
+      .from('profiles')
+      .select('email')
+      .or(`cpf.eq.${digitos},phone.eq.${digitos}`)
+      .maybeSingle();
+
+    if (buscaErr || !perfil?.email) {
+      throw new Error('Conta não encontrada para este telefone ou CPF. Tente entrar com seu e-mail.');
+    }
+    emailParaLogin = perfil.email;
+  }
+
+  const { data, error } = await client.auth.signInWithPassword({
+    email: emailParaLogin,
+    password: senha
+  });
+
+  if (error) throw new Error('E-mail/telefone/CPF ou senha inválidos.');
+  return data.user;
+}
+
+// 3. CARREGAR PERFIL DO CLIENTE LOGADO
 async function carregarPerfil() {
-  const { data: { user } } = await supabaseClient.auth.getUser();
+  const client = getSupabase();
+  const { data: { user } } = await client.auth.getUser();
   if (!user) return null;
 
-  const { data, error } = await supabaseClient
+  const { data, error } = await client
     .from('profiles')
     .select('*')
     .eq('id', user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.warn('Erro ao carregar perfil:', error.message);
+    return {
+      id: user.id,
+      email: user.email,
+      full_name: user.user_metadata?.full_name || '',
+      phone: user.user_metadata?.phone || '',
+      cpf: user.user_metadata?.cpf || ''
+    };
+  }
+
+  return data;
+}
+
+// 4. ATUALIZAR PERFIL / ENDEREÇO / PREFERÊNCIAS
+async function atualizarPerfil(dados) {
+  const client = getSupabase();
+  const { data: { user } } = await client.auth.getUser();
+  if (!user) throw new Error('Usuário não autenticado.');
+
+  const payload = {
+    id: user.id,
+    ...dados
+  };
+  if (payload.phone) payload.phone = apenasNumeros(payload.phone);
+  if (payload.cpf) payload.cpf = apenasNumeros(payload.cpf);
+
+  const { data, error } = await client
+    .from('profiles')
+    .upsert(payload)
+    .select()
     .single();
 
   if (error) throw error;
   return data;
 }
 
-// 6. ATUALIZAR PERFIL E ENDEREÇO
-async function atualizarPerfil(dados) {
-  const { data: { user } } = await supabaseClient.auth.getUser();
-  if (!user) throw new Error('Usuário não está logado.');
-
-  const { error } = await supabaseClient
-    .from('profiles')
-    .update({
-      full_name: dados.nome,
-      phone: onlyNumbers(dados.telefone),
-      cpf: onlyNumbers(dados.cpf),
-      cep: onlyNumbers(dados.cep),
-      street: dados.rua,
-      number: dados.numero,
-      complement: dados.complemento,
-      neighborhood: dados.bairro,
-      city: dados.cidade,
-      state: dados.estado,
-      updated_at: new Date().toISOString()
-    })
-    .eq('id', user.id);
-
+// 5. SAIR DA CONTA
+async function sair() {
+  const client = getSupabase();
+  const { error } = await client.auth.signOut();
   if (error) throw error;
   return true;
 }
 
-// 7. SALVAR PREFERÊNCIAS PERSONALIZÁVEIS DO CLIENTE
-async function salvarPreferencias(preferenciasObj) {
-  const { data: { user } } = await supabaseClient.auth.getUser();
-  if (!user) throw new Error('Usuário não está logado.');
-
-  const { error } = await supabaseClient
-    .from('profiles')
-    .update({
-      preferences: preferenciasObj,
-      updated_at: new Date().toISOString()
-    })
-    .eq('id', user.id);
-
-  if (error) throw error;
-  return true;
-}
-
-// 8. TROCAR SENHA
+// 6. TROCAR SENHA
 async function trocarSenha(novaSenha) {
-  if (!novaSenha || novaSenha.length < 6) {
-    throw new Error('A nova senha precisa ter pelo menos 6 caracteres.');
+  const client = getSupabase();
+  if (!novaSenha || String(novaSenha).length < 6) {
+    throw new Error('A nova senha deve ter pelo menos 6 caracteres.');
   }
-
-  const { error } = await supabaseClient.auth.updateUser({
-    password: novaSenha
-  });
-
+  const { error } = await client.auth.updateUser({ password: novaSenha });
   if (error) throw error;
   return true;
-  // 9. CRIAR NOVO AGENDAMENTO (Salva direto no Supabase)
-async function criarAgendamento({ servico, preco, data, hora, observacoes }) {
-  const { data: { user } } = await supabaseClient.auth.getUser();
-  if (!user) throw new Error('Faça login para agendar um horário.');
+}
 
-  const { data: agendamento, error } = await supabaseClient
-    .from('appointments')
+// 7. CRIAR AGENDAMENTO (tabela `bookings`)
+async function criarAgendamento({ servico, preco, data, hora, nome, telefone, serviceId }) {
+  const client = getSupabase();
+  const { data: agendamento, error } = await client
+    .from('bookings')
     .insert({
-      user_id: user.id,
+      service_id: serviceId || null,
       service_name: servico,
       price: preco || 0,
-      appointment_date: data, // formato YYYY-MM-DD
-      appointment_time: hora, // formato HH:MM
-      status: 'agendado',
-      notes: observacoes || ''
+      booking_date: data,
+      booking_time: hora,
+      client_name: nome || '',
+      client_phone: telefone || '',
+      status: 'pendente'
     })
     .select()
     .single();
@@ -167,26 +198,24 @@ async function criarAgendamento({ servico, preco, data, hora, observacoes }) {
   return agendamento;
 }
 
-// 10. LISTAR HISTÓRICO DE AGENDAMENTOS DO CLIENTE LOGADO
+// 8. LISTAR HISTÓRICO DE AGENDAMENTOS
 async function carregarAgendamentos() {
-  const { data: { user } } = await supabaseClient.auth.getUser();
-  if (!user) return [];
-
-  const { data, error } = await supabaseClient
-    .from('appointments')
+  const client = getSupabase();
+  const { data, error } = await client
+    .from('bookings')
     .select('*')
-    .eq('user_id', user.id)
-    .order('appointment_date', { ascending: false })
-    .order('appointment_time', { ascending: false });
+    .order('booking_date', { ascending: false })
+    .order('booking_time', { ascending: false });
 
   if (error) throw error;
   return data;
 }
 
-// 11. CANCELAR AGENDAMENTO
+// 9. CANCELAR AGENDAMENTO
 async function cancelarAgendamento(agendamentoId) {
-  const { error } = await supabaseClient
-    .from('appointments')
+  const client = getSupabase();
+  const { error } = await client
+    .from('bookings')
     .update({ status: 'cancelado' })
     .eq('id', agendamentoId);
 
@@ -194,3 +223,13 @@ async function cancelarAgendamento(agendamentoId) {
   return true;
 }
 
+// EXPÕE TODAS AS FUNÇÕES NO ESCOPO GLOBAL (WINDOW)
+window.cadastrarCliente = cadastrarCliente;
+window.loginInteligente = loginInteligente;
+window.carregarPerfil = carregarPerfil;
+window.atualizarPerfil = atualizarPerfil;
+window.sair = sair;
+window.trocarSenha = trocarSenha;
+window.criarAgendamento = criarAgendamento;
+window.carregarAgendamentos = carregarAgendamentos;
+window.cancelarAgendamento = cancelarAgendamento;
