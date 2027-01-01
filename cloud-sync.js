@@ -1,10 +1,10 @@
-(() => {
+ (() => {
   const getDb = () => window.supabaseClient || window.client || null;
 
   function normalizeAppointmentInput(input = {}) {
     return {
       service_name: input.serviceName || input.service_name || '',
-      service_price: Number(input.servicePrice ?? input.service_price ?? 0),
+      price: Number(input.servicePrice ?? input.price ?? 0),
       appointment_date: input.date || input.appointment_date || '',
       appointment_time: input.time || input.appointment_time || '',
       notes: input.notes || ''
@@ -29,6 +29,7 @@
     const { data, error } = await db
       .from('appointments')
       .insert({
+        user_id: user.id,
         client_id: user.id,
         client_name: profile?.full_name || user.email || '',
         client_phone: profile?.phone || '',
@@ -51,7 +52,7 @@
     const { data, error } = await db
       .from('appointments')
       .select('*')
-      .eq('client_id', user.id)
+      .or(`user_id.eq.${user.id},client_id.eq.${user.id}`)
       .order('appointment_date', { ascending: false })
       .order('appointment_time', { ascending: false });
 
